@@ -1,12 +1,15 @@
 "use client";
 
 // REPLAY data (DESIGN-BRIEF §3, DEPLOY.md §A): the files in
-// web/public/results/latest/, written by scripts/build-replay.mjs from a curated
-// run in docs/results/. Nothing here invents a number: every value shown in
-// REPLAY is a field of these files, and the UI labels it with source.run_id.
+// web/public/results/latest/, written by scripts/build-replay.mjs from the
+// curated CI runs in docs/results/ci/. Nothing here invents a number: every
+// value shown is a field of these files (runs.json carries the per-size
+// medians computed by lib/results.ts), and the UI labels it with its run.
 
 import { useQuery } from "@tanstack/react-query";
 import { useCallback, useEffect, useRef, useState } from "react";
+
+import type { Provider, RunsFile } from "@/lib/results";
 
 export interface ReplaySource {
   kind: "ci" | "local";
@@ -15,6 +18,11 @@ export interface ReplaySource {
   scenario: string;
   started_at: string;
   from: string;
+  url: string;
+  provider: Provider;
+  /** True: the swarm was CPU-starved, so this run's latency is not shown anywhere. */
+  generator_bound: boolean;
+  generator_lag_p99_ms: number;
   note: string;
 }
 
@@ -107,6 +115,9 @@ export interface BaselineRun {
   run_id: string;
   scenario: string;
   from: string;
+  url: string;
+  provider: Provider;
+  generator_bound: boolean;
   users: number;
   seats: number;
   queue: boolean;
@@ -119,12 +130,14 @@ export interface BaselineRun {
     oversold: number | null;
     duplicate_charges: number | null;
     orphan_charges: number | null;
+    ticket_order_consistency: number | null;
+    unresolved_users: number | null;
     passed: boolean;
     exit_code: number;
-  } | null;
+  };
+  /** null for a generator-bound run. */
   checkout_p95_ms: number | null;
   error_rate: number;
-  peak_rps: number;
   peak_in_system: number;
 }
 
@@ -177,6 +190,15 @@ export function useTimeseries() {
   });
 }
 
+/** Every curated CI run, the per-size medians and the latency claim (lib/results.ts). */
+export function useRuns() {
+  return useQuery({
+    queryKey: ["replay", "runs"],
+    queryFn: () => fetchJSON<RunsFile>("runs.json"),
+    staleTime: Infinity,
+  });
+}
+
 export function useBaselines() {
   return useQuery({
     queryKey: ["replay", "baselines"],
@@ -185,7 +207,7 @@ export function useBaselines() {
   });
 }
 
-/** "Replay of local run p5b-smoke · Mon 24 Nov · commit 570aefc". */
+/** "Replay of CI run ci-45967942970-h-50000 · Thu 27 Nov · commit 9bca062". */
 export function replayLabel(src: ReplaySource): string {
   const d = new Date(src.started_at).toLocaleDateString("en-IN", {
     weekday: "short",

@@ -1,6 +1,6 @@
 # LOADTEST: The Rush
 
-The claim: **50,000 concurrent users on 500 seats → 0 oversells, 0 duplicate charges, checkout p95 N ms, X req/s peak.** This doc defines exactly what we measure, so the claim holds up in an interview.
+The claim: **50,000 concurrent users on 500 seats → 0 oversells, 0 duplicate charges**, with checkout p95 quoted as a median over runs that weren't generator-bound (SPEC §8 and [ADR 0021](adr/0021-results-publication-rules.md): at 50,000 users on one 4-vCPU runner the generator falls behind, so latency comes from smaller sizes). This doc defines exactly what we measure, so the claim holds up in an interview.
 
 ## 1. What "50,000 concurrent users" means here
 Each simulated user is a goroutine with:
@@ -155,7 +155,8 @@ Scenario env overlays: `deploy/env/rush.b0.env`, `rush.b1.env`, `rush.b2.env` (s
 - **Optional swarm pinning.** The workflow input `swarm_cpuset` (for example `0`) pins only the swarm container (`cpuset` from `RUSH_CPUSET` in `deploy/compose.rush.yml`). The stack is never pinned. When it's set, `summary.json` carries `env.swarm_cpuset` and `report.md` says so in a callout. It's off by default and used only when a measured run shows that it helps (ADR 0015 addendum 2).
 - **Exit code.** `task` exits 201 whenever the swarm/auditor command exits non-zero (go-task's "task run error"). The real code (0/1/2/3) is `audit.json`'s `exit_code`, or what `task -x` returns.
 - How to read the artifact: `docs/results/README.md`.
-- CI never commits or pushes anything. Sheshakanth copies the curated results in P8.
+- CI never commits or pushes anything. Curated results go into the repo by hand: `task results:build -- --curate` copies them from a downloaded artifact into `docs/results/ci/` and `task verify:results` checks every published number (ADR 0021).
+- The runner varies: GitHub places a run on an AWS- or Azure-hosted VM (visible in `runner.md`'s kernel line), and the same commit's checkout p95 at 30,000 users spread from 334.8 to 4,661.2 ms across them (`docs/RESULTS.md` §3). That's why latency is a median over runs with each run's runner, and why `runner.md` records the CPU model and `/proc/stat` before and after the run.
 
 ## 8. Tuning loop (P7)
 Profile with pprof on `PPROF_ADDR`, then fix the top bottleneck and re-run. Usual suspects, in order:

@@ -1,6 +1,8 @@
 # How to read a rush run
 
-Every rush (`task rush*`, `task chaos` or the `rush` GitHub Actions workflow) writes one directory per run, `loadtest/results/<run_id>/`. Curated copies live here, under `docs/results/<phase>/`. Every published number must trace back to one of these files and the command that produced it (CLAUDE.md rule 5).
+Every rush (`task rush*`, `task chaos` or the `rush` GitHub Actions workflow) writes one directory per run, `loadtest/results/<run_id>/`. Curated copies live here: laptop runs under `docs/results/<phase>/`, CI runs under `docs/results/ci/<run_id>/` with the ordered manifest `docs/results/ci/runs.json`. Every published number must trace back to one of these files and the command that produced it (CLAUDE.md rule 5).
+
+**The published results are in [`docs/RESULTS.md`](../RESULTS.md)** and follow [ADR 0021](../adr/0021-results-publication-rules.md): correctness from the H 50,000 run, latency as the median over runs that weren't generator-bound. To add a CI run, put its artifact directory in `loadtest/results/`, then run `task results:build -- --curate` and `task verify:results`. Only the small files are curated (summary, audit, timeseries, runner, verdict, cpu, report); stack logs and profiles stay in the GitHub artifact.
 
 ## Files in a run directory
 

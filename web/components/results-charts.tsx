@@ -1,16 +1,15 @@
 "use client";
 
-// Results charts (DESIGN-BRIEF §3): RPS over time, p95 per route, queue depth,
-// seats sold. Loaded with next/dynamic so Recharts never blocks the headline.
+// Results charts (DESIGN-BRIEF §3): RPS over time, queue depth and seats sold
+// for the headline run. Its latency is not charted: the headline is
+// generator-bound, and latency is shown only as per-size medians (ADR 0021).
+// Loaded with next/dynamic so Recharts never blocks the headline.
 // Series differ by colour *and* dash pattern; every chart has a text summary.
 
 import {
   Area,
   AreaChart,
-  Bar,
-  BarChart,
   CartesianGrid,
-  LabelList,
   Line,
   LineChart,
   ReferenceLine,
@@ -23,7 +22,8 @@ import {
 import { formatT } from "@/components/dashboard";
 import { formatCount } from "@/lib/format";
 import { useReducedMotion } from "@/lib/hooks";
-import type { LatencyStat, Sample } from "@/lib/replay";
+import type { Sample } from "@/lib/replay";
+import { cn } from "@/lib/utils";
 
 const AXIS = { stroke: "var(--rule-strong)", tick: { fill: "var(--ink-subtle)", fontSize: 12 } } as const;
 const GRID = <CartesianGrid stroke="var(--rule)" strokeDasharray="2 4" vertical={false} />;
@@ -43,15 +43,17 @@ function Frame({
   title,
   summary,
   legend,
+  className,
   children,
 }: {
   title: string;
   summary: string;
   legend?: LegendItem[];
+  className?: string;
   children: React.ReactElement;
 }) {
   return (
-    <figure className="flex min-w-0 flex-col gap-3 rounded-xl border border-rule bg-card p-4 sm:p-6">
+    <figure className={cn("flex min-w-0 flex-col gap-3 rounded-xl border border-rule bg-card p-4 sm:p-6", className)}>
       <figcaption className="flex flex-col gap-1">
         <span className="font-display text-2xl leading-8 font-semibold text-ink">{title}</span>
         <span className="text-sm leading-5 text-ink-muted">{summary}</span>
@@ -109,22 +111,11 @@ const xAxis = (
   />
 );
 
-export default function ResultsCharts({
-  samples,
-  latency,
-  soldOutT,
-}: {
-  samples: Sample[];
-  latency: Record<string, LatencyStat>;
-  soldOutT: number | null;
-}) {
+export default function ResultsCharts({ samples, soldOutT }: { samples: Sample[]; soldOutT: number | null }) {
   const reduced = useReducedMotion();
   const anim = !reduced;
   const peak = samples.reduce((m, s) => (s.rps_total > m.rps_total ? s : m), samples[0]);
   const maxWaiting = samples.reduce((m, s) => Math.max(m, s.waiting), 0);
-  const routes = ["status", "join", "hold", "order", "pay", "checkout"]
-    .filter((r) => latency[r] && latency[r].n > 0)
-    .map((r) => ({ route: r, p95: latency[r].p95, n: latency[r].n }));
 
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
@@ -149,32 +140,6 @@ export default function ResultsCharts({
             isAnimationActive={anim}
           />
         </AreaChart>
-      </Frame>
-
-      <Frame
-        title="p95 latency per route"
-        summary={`Whole-run p95 from summary.json: ${routes.map((r) => `${r.route} ${r.p95} ms`).join(", ")}.`}
-      >
-        <BarChart
-          accessibilityLayer={false}
-          data={routes}
-          layout="vertical"
-          margin={{ top: 8, right: 56, bottom: 0, left: 8 }}
-        >
-          <CartesianGrid stroke="var(--rule)" strokeDasharray="2 4" horizontal={false} />
-          <XAxis type="number" {...AXIS} tickFormatter={(v: number) => `${v}`} unit=" ms" />
-          <YAxis type="category" dataKey="route" {...AXIS} width={64} />
-          <Tooltip {...tooltipStyle} formatter={(v) => [`${String(v)} ms`, "p95"]} />
-          <Bar dataKey="p95" fill="var(--navy)" radius={[0, 4, 4, 0]} isAnimationActive={anim}>
-            <LabelList
-              dataKey="p95"
-              position="right"
-              fill="var(--ink)"
-              fontSize={12}
-              formatter={(v) => `${String(v)} ms`}
-            />
-          </Bar>
-        </BarChart>
       </Frame>
 
       <Frame
@@ -225,6 +190,7 @@ export default function ResultsCharts({
       </Frame>
 
       <Frame
+        className="lg:col-span-2"
         title="Seats sold"
         summary={`Sold climbs to ${formatCount(samples.at(-1)?.sold ?? 0)}; held seats either sell or come back to the pool.`}
         legend={[

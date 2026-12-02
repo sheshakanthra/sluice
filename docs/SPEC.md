@@ -112,14 +112,17 @@ The correctness targets are hard. The latency targets are goals: if one is misse
 Template:
 > **SLUICE**: rush-proof ticket booking (Go, PostgreSQL, Redis, Next.js). Load-tested **50,000 concurrent users on 500 seats: 0 oversells, 0 duplicate charges, checkout p95 N ms** at X req/s peak. Built a virtual waiting room with a fair pre-queue lottery, Lua-atomic TTL seat holds with Postgres fencing, and end-to-end idempotent payments with reconciliation.
 
-You may use the claim only when all of the following hold:
-- The numbers come from one headline CI run (`summary.json` from the `rush` workflow), with its run URL and commit SHA kept in `docs/results/RESULTS.md`.
-- In that run every invariant is 0 and unresolved users is 0.
-- "p95" means checkout p95 as defined above. The environment (4 vCPU CI runner, single machine) is stated on the results page.
+You may use the claim only when all of the following hold (as amended by [ADR 0021](adr/0021-results-publication-rules.md)):
+- **Correctness** numbers come from one headline H CI run (`summary.json` and `audit.json` from the `rush` workflow), with its run URL and commit SHA kept in `docs/RESULTS.md`. In that run every invariant is 0 and unresolved users is 0, and so in every other run meant to pass on the same commit.
+- **Latency** never comes from a generator-bound run (LOADTEST §3.4). "Checkout p95 N ms" is the **median** across every non-bound CI run at the largest H size that has at least 3 of them, quoted with that size, its min–max range and each run's runner (AWS- or Azure-hosted). With fewer than 3 such runs there is no latency claim. The peak req/s figure in the template is dropped for the same reason.
+- The environment (one 4-vCPU CI runner, its CPU shared by the stack and the load generator) is stated wherever the numbers appear.
+- `task verify:results` passes: every published number matches its `summary.json`.
+
+Today's wording is generated into `docs/RESUME.md` from the curated runs.
 
 ## 9. Definition of done (project)
 - [ ] P0–P8 reports exist and every acceptance check is ✅.
-- [ ] The CI headline run is green and its numbers are in RESULTS.md, the results page and the README.
+- [ ] The CI headline run is green and its numbers are in `docs/RESULTS.md`, the results page and the README, and `task verify:results` passes.
 - [ ] The baseline matrix shows the naive runs failing and the full design passing.
 - [ ] The chaos suite passes with 0 invariant violations.
 - [ ] The Vercel replay site is live, the live demo works through the tunnel, and the README, INTERVIEW.md and resume bullets are written.

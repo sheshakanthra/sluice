@@ -88,7 +88,6 @@ sluice/
 │   ├── mockpay/               # PSP simulator: intents, ledger, webhooks, faults, checkout page;
 │   │                          #   migrations/ (own goose schema, applied at start-up), queries/, mpdb/ (sqlc)
 │   ├── stats/                 # live stats; reads the audit cache that orders.RefreshAuditCache writes
-│   ├── demo/                  # demo rush (bots) for live mode (P8b; not built yet, ADR 0016)
 │   ├── rush/                  # swarm load generator + reporter
 │   ├── audit/                 # invariant auditor
 │   ├── obs/                   # slog, metrics registry, pprof
@@ -190,7 +189,7 @@ sluice/
 | `MOCKPAY_WEBHOOK_DUP_RATE` | `0` | `0.10` | |
 | `MOCKPAY_WEBHOOK_REORDER_RATE` | `0` | `0.05` | |
 | `MOCKPAY_WEBHOOK_MAX_DELAY_MS` | `0` | `2000` | |
-| `DEMO_MODE` | `false` | | Reserved for `/demo/rush` (P8b); nothing reads it yet (ADR 0016). `true` in the demo profile |
+| `DEMO_MODE` | `false` | | Reserved: parsed, nothing reads it. The demo rush it was for is cut from v1 (ADR 0020). `true` in the demo profile |
 | `TEST_ENDPOINTS_ENABLED` | `false` | `true` | `/test/*` endpoints; refused unless `APP_ENV` is `rush` or `test` |
 | `NEXT_PUBLIC_API_BASE_URL` | `http://localhost:8080` | *(empty)* | Web dev only; production builds use same-origin `/api` |
 

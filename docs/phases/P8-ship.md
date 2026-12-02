@@ -17,7 +17,7 @@ Publish the replay site, make the live demo one command away, and make the READM
    - `deploy/env/demo.env.example`.
    - `task demo` builds the web static, brings the stack up with `ENV=demo`, runs migrate + seed, and prints the URLs.
    - `task tunnel` runs `cloudflared tunnel --url http://localhost:8000`.
-   - `POST /demo/rush` with a worker job running the in-process bot engine (reuse `internal/rush`), capped at 3,000 bots, with a 2-minute cooldown and a 10-minute abort. It publishes bot-measured metrics to `sl:{e:<eid>}:demo` for Rush Control.
+   - ~~`POST /demo/rush` with a worker job running the in-process bot engine (reuse `internal/rush`), capped at 3,000 bots, with a 2-minute cooldown and a 10-minute abort. It publishes bot-measured metrics to `sl:{e:<eid>}:demo` for Rush Control.~~ **Cut from v1 in P8b ([ADR 0020](../adr/0020-demo-rush-cut-from-v1.md)).**
    - Work through the security checklist in DEPLOY.md.
 3. **Vercel readiness:**
    - `web` builds as a static export with REPLAY auto-detected.
@@ -50,7 +50,7 @@ Publish the replay site, make the live demo one command away, and make the READM
    - an SDE resume version (2–3 bullets)
    - a one-line portfolio version
    - a LinkedIn "featured" blurb. Sheshakanth posts it himself; never post on his behalf.
-7. **Demo video script** (`docs/DEMO-SCRIPT.md`, 90 s): what to show and in what order (replay control → results → live booking → demo rush → Grafana).
+7. **Demo video script** (`docs/DEMO-SCRIPT.md`, 90 s): what to show and in what order (replay control → results → live booking → Grafana; the demo rush was cut, ADR 0020).
 8. **Final pass:**
    - Every doc in `docs/` matches the code (update specs and ADRs where needed).
    - `.env.example` is complete.
@@ -58,7 +58,7 @@ Publish the replay site, make the live demo one command away, and make the READM
 
 ## Acceptance
 - [ ] `task verify:results` passes, and every published number traces to the headline `summary.json`.
-- [ ] REPLAY works from `web/out` with no backend. `task demo` + `task tunnel` work end to end (booking on `quiet-tuesday`, plus a demo rush with ≤ 3,000 bots).
+- [ ] REPLAY works from `web/out` with no backend. `task demo` + `task tunnel` work end to end (booking on `quiet-tuesday`, plus a demo rush with ≤ 3,000 bots; the demo rush was cut in P8b, ADR 0020).
 - [ ] README, RESULTS, INTERVIEW, RESUME and DEMO-SCRIPT are complete and accurate.
 - [ ] Every item in SPEC §9 is ✅.
 

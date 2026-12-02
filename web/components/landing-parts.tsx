@@ -1,44 +1,108 @@
 "use client";
 
-// Client islands of the landing page: the latest recorded result (from
-// results/latest/summary.json, labelled with its run) and the two event cards
-// (live seat counts in LIVE, a plain description in REPLAY).
+// Client islands of the landing page: the proven rush ticket and the result
+// strip (both from results/latest/*.json: the H 50,000 CI run for correctness,
+// runs.json for the latency median), and the two event cards (live seat counts
+// in LIVE, a plain description in REPLAY). No result number is typed here.
 
 import { useQuery } from "@tanstack/react-query";
-import { ArrowRight, Clock3, Users } from "lucide-react";
+import { ArrowRight, ArrowUpRight, CircleCheck, Clock3, Users } from "lucide-react";
 import Link from "next/link";
 
+import { PerforationVertical } from "@/components/ticket-stub";
 import { listEvents } from "@/lib/api";
 import { formatCount, formatIST } from "@/lib/format";
 import { useMode } from "@/lib/mode";
-import { useSummary, useTimeseries, replayLabel } from "@/lib/replay";
+import { useRuns, useSummary } from "@/lib/replay";
 import { cn } from "@/lib/utils";
 
 const focusRing =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy focus-visible:outline-solid";
 
+const dash = "—";
+
+/** The ticket's three numbers and its proof line, from the H 50,000 CI run. */
+export function ProvenTicketNumbers() {
+  const s = useSummary().data;
+  const head = useRuns().data?.runs.find((r) => r.run_id === s?.run_id);
+  const users = s ? formatCount(s.config.users) : dash;
+  const oversold = s?.audit ? String(s.audit.oversold) : dash;
+  const double = s?.audit ? String(s.audit.duplicate_charges) : dash;
+  return (
+    <div className="flex flex-col" aria-busy={!s}>
+      <dl className="flex flex-col gap-1 px-6 pt-6 pb-4 sm:px-8 sm:pt-8">
+        <dt className="sign-label text-ink-muted">People in the rush</dt>
+        <dd className="tabular font-display text-[4.5rem] leading-none font-semibold text-ink sm:text-[5.5rem]">
+          {users}
+        </dd>
+      </dl>
+      <div className="grid grid-cols-[1fr_auto_1fr]">
+        <dl className="flex flex-col gap-1 px-6 pt-2 pb-6 sm:px-8 sm:pb-8">
+          <dt className="sign-label text-ink-muted">Oversold seats</dt>
+          <dd className="tabular font-display text-5xl leading-none font-semibold text-ink">{oversold}</dd>
+        </dl>
+        <PerforationVertical className="my-0 mb-6" />
+        <dl className="flex flex-col gap-1 px-6 pt-2 pb-6 sm:px-8 sm:pb-8">
+          <dt className="sign-label text-ink-muted">Double charges</dt>
+          <dd className="tabular font-display text-5xl leading-none font-semibold text-ink">{double}</dd>
+        </dl>
+      </div>
+      <div className="flex flex-col gap-2 bg-sunk px-6 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-8">
+        <p className="tabular font-display text-xl leading-7 font-semibold tracking-wide text-navy" aria-hidden="true">
+          {users} · {oversold} · {double}
+        </p>
+        {head ? (
+          <a
+            href={head.url}
+            className={cn(
+              "inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-sm text-sm leading-5 font-semibold text-navy underline decoration-1 underline-offset-4 transition-[text-decoration-thickness] duration-150 hover:decoration-2",
+              focusRing,
+            )}
+          >
+            <CircleCheck aria-hidden="true" className="size-4 shrink-0 text-success" />
+            Proven on CI run {head.gh_run}, every user answered
+            <ArrowUpRight aria-hidden="true" className="size-4 shrink-0" />
+          </a>
+        ) : (
+          <p className="text-sm leading-5 text-ink-muted">Loading the CI run…</p>
+        )}
+      </div>
+    </div>
+  );
+}
+
 export function ResultStrip() {
-  const sum = useSummary();
-  const ts = useTimeseries();
-  const s = sum.data;
-  const items: [string, string][] = s
+  const s = useSummary().data;
+  const runs = useRuns().data;
+  const head = runs?.runs.find((r) => r.run_id === s?.run_id);
+  const claim = runs?.claim;
+  const items: [string, string][] = s?.audit
     ? [
         ["People", formatCount(s.config.users)],
-        ["Oversold", String(s.audit?.oversold ?? "—")],
-        ["Duplicate charges", String(s.audit?.duplicate_charges ?? "—")],
-        ["Checkout p95", `${s.headline.checkout_p95_ms} ms`],
+        ["Oversold", String(s.audit.oversold)],
+        ["Duplicate charges", String(s.audit.duplicate_charges)],
+        ["Left without an answer", String(s.audit.unresolved_users)],
       ]
     : [];
   return (
     <section aria-labelledby="strip-title" className="border-t border-rule bg-navy text-white">
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-8 sm:px-8 lg:flex-row lg:items-center lg:justify-between">
-        <div className="flex flex-col gap-1">
+        <div className="flex max-w-sm flex-col gap-1">
           <h2 id="strip-title" className="sign-label text-navy-soft">
-            Latest recorded run
+            Proven on GitHub Actions
           </h2>
           <p className="text-sm leading-5 text-navy-soft">
-            {ts.data ? replayLabel(ts.data.source) : "Loading the run label…"}
+            {head && s
+              ? `CI run ${head.gh_run} · commit ${s.git_sha} · ${head.provider} runner, ${s.env.cpus} vCPU shared with the load generator`
+              : "Loading the run label…"}
           </p>
+          {claim?.status === "claimed" && (
+            <p className="text-sm leading-5 text-navy-soft">
+              Checkout p95: median {formatCount(claim.checkout_p95_ms.median)} ms over {claim.runs} runs at{" "}
+              {formatCount(claim.users)} users (range {formatCount(claim.checkout_p95_ms.min)}–
+              {formatCount(claim.checkout_p95_ms.max)} ms by runner)
+            </p>
+          )}
         </div>
         {s ? (
           <dl className="grid grid-cols-2 gap-x-8 gap-y-4 sm:grid-cols-4">

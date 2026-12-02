@@ -27,8 +27,11 @@ const (
 	defaultPricePaise = 125000 // Rs 1,250
 	defaultMaxPerUser = 4
 	tatkalOpensIn     = 10 * time.Minute
-	eventDuration     = 24 * time.Hour // starts_at = sale_opens_at + 24h
-	maxCapacity       = 1_000_000
+	// DepartureLead: the train departs this long after max(seed time, sale
+	// opening), on the first seed and on every re-seed (task demo re-seeds on
+	// each start), so a kept demo volume never shows a train that already left.
+	DepartureLead = 3 * time.Hour
+	maxCapacity   = 1_000_000
 )
 
 var slugRE = regexp.MustCompile(`^[a-z0-9]+(?:-[a-z0-9]+)*$`)
@@ -129,12 +132,14 @@ type SeedResult struct {
 	Seats         int   // seats the event has after the run
 	Status        gen.EventStatus
 	SaleOpensAt   time.Time
+	StartsAt      time.Time // departure
 }
 
 // Seed inserts every spec that is not there yet, with its seats, one
-// transaction per event. It is idempotent: an existing event is never
-// modified (re-time it with the admin open-sale endpoint), and missing seats
-// of an existing event are filled in.
+// transaction per event. It is idempotent: an existing event keeps its sale
+// times, capacity and seats (re-time it with the admin open-sale endpoint);
+// missing seats are filled in, and its departure is only ever moved later, to
+// DepartureLead after max(now, sale opening), when it is sooner than that.
 func Seed(ctx context.Context, pool *pgxpool.Pool, specs []Spec, now time.Time) ([]SeedResult, error) {
 	now = now.UTC().Truncate(time.Second)
 	out := make([]SeedResult, 0, len(specs))
@@ -172,7 +177,7 @@ func seedOne(ctx context.Context, q *gen.Queries, sp Spec, now time.Time) (SeedR
 	}
 	n, err := q.InsertEventIfAbsent(ctx, gen.InsertEventIfAbsentParams{
 		Slug: sp.Slug, Name: sp.Name, Venue: sp.Venue,
-		StartsAt: sale.Add(eventDuration), PrequeueOpensAt: now, SaleOpensAt: sale,
+		StartsAt: sale.Add(DepartureLead), PrequeueOpensAt: now, SaleOpensAt: sale,
 		Capacity: int32(sp.Capacity), PricePaise: sp.PricePaise, MaxPerUser: int32(sp.MaxPerUser), //nolint:gosec // G115: capacity <= maxCapacity, max_per_user <= 10
 		Status: status, Layout: layoutJSON,
 	})
@@ -189,7 +194,20 @@ func seedOne(ctx context.Context, q *gen.Queries, sp Spec, now time.Time) (SeedR
 		return res, fmt.Errorf("event %s already exists with capacity %d (asked for %d); seed never changes an existing event",
 			sp.Slug, ev.Capacity, sp.Capacity)
 	}
-	res.Status, res.SaleOpensAt = ev.Status, ev.SaleOpensAt.UTC()
+	if !res.Created {
+		depart := now
+		if ev.SaleOpensAt.After(depart) {
+			depart = ev.SaleOpensAt
+		}
+		depart = depart.Add(DepartureLead)
+		if _, err := q.RollDepartureForward(ctx, gen.RollDepartureForwardParams{Slug: sp.Slug, StartsAt: depart}); err != nil {
+			return res, fmt.Errorf("roll departure forward: %w", err)
+		}
+		if ev, err = q.GetEventBySlug(ctx, sp.Slug); err != nil {
+			return res, fmt.Errorf("reload event: %w", err)
+		}
+	}
+	res.Status, res.SaleOpensAt, res.StartsAt = ev.Status, ev.SaleOpensAt.UTC(), ev.StartsAt.UTC()
 
 	// Seats always follow the stored layout, so a re-run fills gaps the same way.
 	var stored Layout

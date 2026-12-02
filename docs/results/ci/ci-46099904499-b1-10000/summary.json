@@ -1,0 +1,194 @@
+{
+  "run_id": "ci-46099904499-b1-10000",
+  "git_sha": "9bca062",
+  "scenario": "B1",
+  "started_at": "2026-11-28T02:51:20.132331281Z",
+  "env": {
+    "runner": "github-actions-ubuntu-latest",
+    "cpus": 4,
+    "ram_gb": 15.6,
+    "go": "go1.27.4",
+    "postgres": "18.7",
+    "redis": "8.10.3"
+  },
+  "config": {
+    "users": 10000,
+    "seats": 500,
+    "hold_ttl_s": 60,
+    "payment_hold_ttl_s": 90,
+    "api_replicas": 3,
+    "event": "rush-1128-025035",
+    "conn": "dedicated",
+    "arrival": "pre=0.7:-10s..0s,post=0.3:0s..10s",
+    "opens_in_s": 30,
+    "seed": 42,
+    "direct": true
+  },
+  "load": {
+    "peak_in_system": 7375,
+    "requests": 26349,
+    "peak_rps": 4179,
+    "mean_rps": 1054,
+    "generator_lag_p99_ms": 17.7
+  },
+  "outcomes": {
+    "TICKET": 345,
+    "SOLD_OUT": 0,
+    "NO_SEAT": 9620,
+    "PAYMENT_FAILED": 0,
+    "ABANDONED": 35,
+    "UNRESOLVED": 0,
+    "seats_sold": 455
+  },
+  "timing": {
+    "t0": "2026-11-28T02:51:50.151Z",
+    "first_sale_s": 6.5,
+    "sold_out_s": null,
+    "drain_s": 14.7,
+    "window_from_s": -10
+  },
+  "latency_ms": {
+    "availability": {
+      "p50": 976.4,
+      "p95": 2553.9,
+      "p99": 2641.9,
+      "max": 3362.8,
+      "n": 3029
+    },
+    "checkout": {
+      "p50": 1016.3,
+      "p95": 2566.1,
+      "p99": 2689,
+      "max": 5214.2,
+      "n": 12868
+    },
+    "confirm": {
+      "p50": 0,
+      "p95": 0,
+      "p99": 0,
+      "max": 0,
+      "n": 0
+    },
+    "hold": {
+      "p50": 1002.5,
+      "p95": 2566.1,
+      "p99": 2668.5,
+      "max": 3366.9,
+      "n": 12020
+    },
+    "join": {
+      "p50": 0,
+      "p95": 0,
+      "p99": 0,
+      "max": 0,
+      "n": 0
+    },
+    "leave": {
+      "p50": 0,
+      "p95": 0,
+      "p99": 0,
+      "max": 0,
+      "n": 0
+    },
+    "order": {
+      "p50": 872.4,
+      "p95": 2412.5,
+      "p99": 2797.6,
+      "max": 3076.1,
+      "n": 396
+    },
+    "pay": {
+      "p50": 1918,
+      "p95": 3389.4,
+      "p99": 3985.4,
+      "max": 5214.2,
+      "n": 452
+    },
+    "payments": {
+      "p50": 750.1,
+      "p95": 875.5,
+      "p99": 875.5,
+      "max": 875.5,
+      "n": 9
+    },
+    "release": {
+      "p50": 0,
+      "p95": 0,
+      "p99": 0,
+      "max": 0,
+      "n": 0
+    },
+    "session": {
+      "p50": 1.2,
+      "p95": 1620,
+      "p99": 2525.2,
+      "max": 3340.3,
+      "n": 10443
+    },
+    "status": {
+      "p50": 0,
+      "p95": 0,
+      "p99": 0,
+      "max": 0,
+      "n": 0
+    }
+  },
+  "errors": {
+    "rate": 0.08349462977722115,
+    "5xx": 2200,
+    "timeouts": 0,
+    "transport": 0
+  },
+  "business": {
+    "409": 10007,
+    "422": 0,
+    "429": 0
+  },
+  "anomalies": {},
+  "generator": {
+    "lag_p99_ms": 17.7,
+    "lag_max_ms": 171.9,
+    "cpu_cores_max": 0.36,
+    "cpu_cores_mean": 0.14,
+    "goroutines_max": 10011,
+    "generator_bound": false,
+    "stats_samples": 44,
+    "stats_failed": 0,
+    "cpu_samples_invalid": 1,
+    "cpu_seconds": 6.14,
+    "cpu_cores_run_mean": 0.14,
+    "cpu_ms_per_1k_requests": 232.84,
+    "gc_cycles": 8,
+    "gc_cpu_seconds": 0.72,
+    "heap_live_peak_mb": 38.08,
+    "pprof": true
+  },
+  "records": {
+    "admitted_after_soldout": null,
+    "admissions": 0,
+    "sold_out_seen_at": null,
+    "sold_out_grace_ms": 1000,
+    "note": "direct mode: no waiting room, no admissions"
+  },
+  "audit": {
+    "mode": "normal",
+    "oversold": 0,
+    "duplicate_charges": 26,
+    "orphan_charges": 0,
+    "quota_violations": 0,
+    "stuck_holds": 0,
+    "inventory_drift": 0,
+    "ticket_order_consistency": 0,
+    "admitted_after_soldout": null,
+    "unresolved_users": 0,
+    "settle_s": 35.1,
+    "settle_timed_out": false,
+    "passed": false,
+    "exit_code": 1
+  },
+  "headline": {
+    "checkout_p95_ms": 2566.1,
+    "status_p95_ms": 0,
+    "peak_rps": 4179
+  }
+}

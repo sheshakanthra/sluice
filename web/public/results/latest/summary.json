@@ -1,23 +1,23 @@
 {
-  "run_id": "p5b-smoke",
-  "git_sha": "570aefc",
-  "scenario": "SMOKE",
-  "started_at": "2026-11-24T13:27:05.828962482Z",
+  "run_id": "ci-45967942970-h-50000",
+  "git_sha": "9bca062",
+  "scenario": "H",
+  "started_at": "2026-11-27T08:45:49.860579335Z",
   "env": {
-    "runner": "local",
-    "cpus": 16,
-    "ram_gb": 9.7,
+    "runner": "github-actions-ubuntu-latest",
+    "cpus": 4,
+    "ram_gb": 15.3,
     "go": "go1.27.4",
     "postgres": "18.7",
     "redis": "8.10.3"
   },
   "config": {
-    "users": 5000,
+    "users": 50000,
     "seats": 500,
     "hold_ttl_s": 60,
     "payment_hold_ttl_s": 90,
     "api_replicas": 3,
-    "event": "rush-1124-185604",
+    "event": "rush-1127-084507",
     "conn": "dedicated",
     "arrival": "pre=0.7:-10s..0s,post=0.3:0s..10s",
     "opens_in_s": 30,
@@ -25,42 +25,42 @@
     "direct": false
   },
   "load": {
-    "peak_in_system": 4253,
-    "requests": 148846,
-    "peak_rps": 7001,
-    "mean_rps": 579.2,
-    "generator_lag_p99_ms": 1.5
+    "peak_in_system": 49508,
+    "requests": 974116,
+    "peak_rps": 17335,
+    "mean_rps": 3491.5,
+    "generator_lag_p99_ms": 1433.6
   },
   "outcomes": {
-    "TICKET": 376,
-    "SOLD_OUT": 4128,
-    "NO_SEAT": 452,
-    "PAYMENT_FAILED": 7,
-    "ABANDONED": 37,
+    "TICKET": 408,
+    "SOLD_OUT": 49462,
+    "NO_SEAT": 82,
+    "PAYMENT_FAILED": 4,
+    "ABANDONED": 44,
     "UNRESOLVED": 0,
     "seats_sold": 500
   },
   "timing": {
-    "t0": "2026-11-24T13:27:35.845Z",
-    "first_sale_s": 3.7,
-    "sold_out_s": 231,
-    "drain_s": 246.9,
+    "t0": "2026-11-27T08:46:19.872Z",
+    "first_sale_s": 54.4,
+    "sold_out_s": 235,
+    "drain_s": 268.3,
     "window_from_s": -10
   },
   "latency_ms": {
     "availability": {
-      "p50": 2.8,
-      "p95": 9.3,
-      "p99": 24.4,
-      "max": 55.7,
-      "n": 260
+      "p50": 1643.5,
+      "p95": 11255.8,
+      "p99": 13180.9,
+      "max": 18268.2,
+      "n": 224
     },
     "checkout": {
-      "p50": 35.1,
-      "p95": 329.7,
-      "p99": 2125.8,
-      "max": 2242.6,
-      "n": 1712
+      "p50": 1573.9,
+      "p95": 9445.4,
+      "p99": 13656.1,
+      "max": 18153.5,
+      "n": 1719
     },
     "confirm": {
       "p50": 0,
@@ -70,95 +70,105 @@
       "n": 0
     },
     "hold": {
-      "p50": 21.2,
-      "p95": 40.4,
-      "p99": 70.6,
-      "max": 146.3,
-      "n": 896
+      "p50": 1640.4,
+      "p95": 10706.9,
+      "p99": 14393.3,
+      "max": 18153.5,
+      "n": 816
     },
     "join": {
-      "p50": 2.9,
-      "p95": 13.3,
-      "p99": 35.4,
-      "max": 106.3,
-      "n": 5000
+      "p50": 5181.4,
+      "p95": 10379.3,
+      "p99": 12591.1,
+      "max": 19103.7,
+      "n": 129817
     },
     "leave": {
-      "p50": 4.5,
-      "p95": 14.3,
-      "p99": 30.8,
-      "max": 48.2,
-      "n": 489
+      "p50": 736.3,
+      "p95": 3174.4,
+      "p99": 8962,
+      "max": 9134.1,
+      "n": 130
     },
     "order": {
-      "p50": 150.7,
-      "p95": 316.9,
-      "p99": 2144.3,
-      "max": 2234.4,
-      "n": 383
+      "p50": 1579,
+      "p95": 4526.1,
+      "p99": 9625.6,
+      "max": 16638,
+      "n": 427
     },
     "pay": {
-      "p50": 215.6,
-      "p95": 462.6,
-      "p99": 2166.8,
-      "max": 2242.6,
-      "n": 433
+      "p50": 1515.5,
+      "p95": 6086.7,
+      "p99": 8978.4,
+      "max": 12279.8,
+      "n": 476
     },
     "payments": {
-      "p50": 109.4,
-      "p95": 177.2,
-      "p99": 177.2,
-      "max": 177.2,
-      "n": 10
+      "p50": 649.2,
+      "p95": 1425.4,
+      "p99": 1425.4,
+      "max": 1425.4,
+      "n": 8
     },
     "release": {
-      "p50": 0,
-      "p95": 0,
-      "p99": 0,
-      "max": 0,
-      "n": 0
+      "p50": 2017.3,
+      "p95": 2299.9,
+      "p99": 2299.9,
+      "max": 2299.9,
+      "n": 3
     },
     "session": {
-      "p50": 3.2,
-      "p95": 17.2,
-      "p99": 37.8,
-      "max": 66,
-      "n": 5000
+      "p50": 6160.4,
+      "p95": 11280.4,
+      "p99": 12853.2,
+      "max": 19054.6,
+      "n": 179963
     },
     "status": {
-      "p50": 2,
-      "p95": 3.7,
-      "p99": 10.1,
-      "max": 127.5,
-      "n": 136375
+      "p50": 1.4,
+      "p95": 8093.7,
+      "p99": 10018.8,
+      "max": 19103.7,
+      "n": 662252
     }
   },
   "errors": {
-    "rate": 0,
-    "5xx": 0,
-    "timeouts": 0,
-    "transport": 0
+    "rate": 0.3507539143182126,
+    "5xx": 2446,
+    "timeouts": 335435,
+    "transport": 3794
   },
   "business": {
-    "409": 494,
+    "409": 113,
     "422": 0,
     "429": 0
   },
-  "anomalies": {},
+  "anomalies": {
+    "release:409 ORDER_STATE": 1
+  },
   "generator": {
-    "lag_p99_ms": 1.5,
-    "lag_max_ms": 32.5,
-    "cpu_cores_max": 1.85,
-    "cpu_cores_mean": 0.36,
-    "goroutines_max": 12973,
-    "generator_bound": false,
-    "stats_samples": 275,
-    "stats_failed": 0
+    "lag_p99_ms": 1433.6,
+    "lag_max_ms": 5529.6,
+    "cpu_cores_max": 3.4,
+    "cpu_cores_mean": 0.96,
+    "goroutines_max": 67967,
+    "generator_bound": true,
+    "stats_samples": 237,
+    "stats_failed": 37,
+    "cpu_samples_invalid": 1,
+    "cpu_seconds": 370.23,
+    "cpu_cores_run_mean": 1.24,
+    "cpu_ms_per_1k_requests": 380.06,
+    "gc_cycles": 13,
+    "gc_cpu_seconds": 5.68,
+    "heap_live_peak_mb": 202.14,
+    "pprof": true
   },
   "records": {
     "admitted_after_soldout": 0,
-    "admissions": 876,
-    "sold_out_seen_at": "2026-11-24T13:31:27.843803417Z",
+    "admissions": 573,
+    "sold_out_seen_at": "2026-11-27T08:50:14.877236735Z",
     "sold_out_grace_ms": 1000
   },
   "audit": {
@@ -172,14 +182,14 @@
     "ticket_order_consistency": 0,
     "admitted_after_soldout": 0,
     "unresolved_users": 0,
-    "settle_s": 19.5,
+    "settle_s": 2.3,
     "settle_timed_out": false,
     "passed": true,
     "exit_code": 0
   },
   "headline": {
-    "checkout_p95_ms": 329.7,
-    "status_p95_ms": 3.7,
-    "peak_rps": 7001
+    "checkout_p95_ms": 9445.4,
+    "status_p95_ms": 8093.7,
+    "peak_rps": 17335
   }
 }

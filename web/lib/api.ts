@@ -433,18 +433,3 @@ export function getOrder(orderId: string, sessionToken: string): Promise<Order> 
 export function getStats(eventId: string): Promise<Stats> {
   return json(`/stats/${enc(eventId)}`, { timeoutMs: 3000 });
 }
-
-/**
- * Whether POST /demo/rush is available: only in demo mode, which /healthz
- * reports as mode "demo" (API.md; demo mode lands in P7, until then the API
- * always says "live"). No probe request, so nothing 404s in the console.
- */
-export async function demoRushAvailable(): Promise<boolean> {
-  const h = await healthz(1500).catch(() => null);
-  return h?.mode === "demo";
-}
-
-/** Start a demo rush (demo mode only): resets the Tatkal event and sets T0. */
-export function startDemoRush(bots: number, opensInS: number): Promise<unknown> {
-  return json("/demo/rush", { method: "POST", body: { bots, opens_in_s: opensInS } });
-}

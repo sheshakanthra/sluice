@@ -1,0 +1,195 @@
+{
+  "run_id": "ci-45781258193-h-50000",
+  "git_sha": "5fed0c9",
+  "scenario": "H",
+  "started_at": "2026-11-26T08:14:42.407231869Z",
+  "env": {
+    "runner": "github-actions-ubuntu-latest",
+    "cpus": 4,
+    "ram_gb": 15.3,
+    "go": "go1.27.4",
+    "postgres": "18.7",
+    "redis": "8.10.3"
+  },
+  "config": {
+    "users": 50000,
+    "seats": 500,
+    "hold_ttl_s": 60,
+    "payment_hold_ttl_s": 90,
+    "api_replicas": 3,
+    "event": "rush-1126-081359",
+    "conn": "dedicated",
+    "arrival": "pre=0.7:-10s..0s,post=0.3:0s..10s",
+    "opens_in_s": 30,
+    "seed": 42,
+    "direct": false
+  },
+  "load": {
+    "peak_in_system": 46246,
+    "requests": 2631617,
+    "peak_rps": 34153,
+    "mean_rps": 4993.6,
+    "generator_lag_p99_ms": 3196.9
+  },
+  "outcomes": {
+    "TICKET": 395,
+    "SOLD_OUT": 36568,
+    "NO_SEAT": 9,
+    "PAYMENT_FAILED": 7,
+    "ABANDONED": 54,
+    "UNRESOLVED": 12967,
+    "seats_sold": 500
+  },
+  "timing": {
+    "t0": "2026-11-26T08:15:12.42Z",
+    "first_sale_s": 27.3,
+    "sold_out_s": 463,
+    "drain_s": 516.3,
+    "window_from_s": -10
+  },
+  "latency_ms": {
+    "availability": {
+      "p50": 5001.2,
+      "p95": 10682.4,
+      "p99": 17776.6,
+      "max": 20267,
+      "n": 294
+    },
+    "checkout": {
+      "p50": 3809.3,
+      "p95": 9453.6,
+      "p99": 17858.6,
+      "max": 23724,
+      "n": 2314
+    },
+    "confirm": {
+      "p50": 0,
+      "p95": 0,
+      "p99": 0,
+      "max": 0,
+      "n": 0
+    },
+    "hold": {
+      "p50": 4159.5,
+      "p95": 9494.5,
+      "p99": 18808.8,
+      "max": 22102,
+      "n": 914
+    },
+    "join": {
+      "p50": 5001.2,
+      "p95": 8368.1,
+      "p99": 16113.7,
+      "max": 23576.6,
+      "n": 103474
+    },
+    "leave": {
+      "p50": 3244,
+      "p95": 10059.8,
+      "p99": 13484,
+      "max": 16597,
+      "n": 93
+    },
+    "order": {
+      "p50": 4612.1,
+      "p95": 10682.4,
+      "p99": 18104.3,
+      "max": 23724,
+      "n": 748
+    },
+    "pay": {
+      "p50": 2621.4,
+      "p95": 7471.1,
+      "p99": 17514.5,
+      "max": 20627.5,
+      "n": 652
+    },
+    "payments": {
+      "p50": 1436.7,
+      "p95": 7553,
+      "p99": 7553,
+      "max": 7553,
+      "n": 5
+    },
+    "release": {
+      "p50": 1962,
+      "p95": 6680.6,
+      "p99": 17793,
+      "max": 17793,
+      "n": 22
+    },
+    "session": {
+      "p50": 5021.7,
+      "p95": 9240.6,
+      "p99": 16179.2,
+      "max": 24330.2,
+      "n": 332852
+    },
+    "status": {
+      "p50": 2228.2,
+      "p95": 10076.2,
+      "p99": 16556,
+      "max": 27066.4,
+      "n": 2192563
+    }
+  },
+  "errors": {
+    "rate": 0.8368725388230887,
+    "5xx": 6090,
+    "timeouts": 2192874,
+    "transport": 3364
+  },
+  "business": {
+    "409": 15,
+    "422": 0,
+    "429": 0
+  },
+  "anomalies": {
+    "hold:401 TOKEN_EXPIRED": 3,
+    "join:no-response": 29,
+    "leave:401 TOKEN_EXPIRED": 8,
+    "order:401 TOKEN_EXPIRED": 5,
+    "payments:409 ORDER_STATE": 1,
+    "release:401 TOKEN_EXPIRED": 1,
+    "release:409 ORDER_STATE": 4,
+    "session:no-response": 143,
+    "status:no-response": 12795
+  },
+  "generator": {
+    "lag_p99_ms": 3196.9,
+    "lag_max_ms": 11419.6,
+    "cpu_cores_max": 12.92,
+    "cpu_cores_mean": 2.74,
+    "goroutines_max": 131785,
+    "generator_bound": true,
+    "stats_samples": 351,
+    "stats_failed": 99
+  },
+  "records": {
+    "admitted_after_soldout": 0,
+    "admissions": 521,
+    "sold_out_seen_at": "2026-11-26T08:22:58.174644955Z",
+    "sold_out_grace_ms": 1000
+  },
+  "audit": {
+    "mode": "normal",
+    "oversold": 0,
+    "duplicate_charges": 0,
+    "orphan_charges": 0,
+    "quota_violations": 0,
+    "stuck_holds": 0,
+    "inventory_drift": 0,
+    "ticket_order_consistency": 0,
+    "admitted_after_soldout": 0,
+    "unresolved_users": 12967,
+    "settle_s": 0.3,
+    "settle_timed_out": false,
+    "passed": false,
+    "exit_code": 1
+  },
+  "headline": {
+    "checkout_p95_ms": 9453.6,
+    "status_p95_ms": 10076.2,
+    "peak_rps": 34153
+  }
+}

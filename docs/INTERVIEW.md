@@ -1,6 +1,6 @@
 # SLUICE: interview notes
 
-Every answer points to code or to a report, so any claim can be opened on screen. Headline numbers are deliberately absent: they come from the CI `rush` run and are **filled in P8b from `summary.json`**. Laptop numbers below are labelled as laptop and linked to their report.
+Every answer points to code or to a report, so any claim can be opened on screen. CI numbers come from the curated runs in `docs/results/ci/` and carry an invisible tag that `task verify:results` checks against `summary.json` ([RESULTS](RESULTS.md)). Laptop numbers are labelled as laptop and linked to their report.
 
 ---
 
@@ -9,9 +9,9 @@ Every answer points to code or to a report, so any claim can be opened on screen
 
 SLUICE answers each one with a separate mechanism. A **virtual waiting room** takes the stampede: joining is one Redis call, and waiting is lookup-free polling. Anyone who arrives before the sale opens gets a **lottery** position, so speed gives no edge. Only a few hundred admitted users ever touch inventory. Holds go through a **Lua-atomic Redis fast path**, but **Postgres is the judge**: unique constraints and a fenced conditional update make an oversell impossible even if Redis lies or is wiped. Payments are **idempotent at every hop**, against a PSP simulator I built to misbehave on purpose.
 
-Then I proved it. A Go swarm runs 50,000 stateful users against the real stack on a CI runner, and an independent auditor reads both databases and the PSP's ledger afterwards. It counts oversells, duplicate charges, orphan charges and unresolved users, and the run fails on anything but zero. The naive baselines show the same auditor catching 17 oversells and 19 duplicate charges when the guarantees are switched off. The headline numbers come from one public CI run, so you can open them yourself."
+Then I proved it. A Go swarm runs 50,000 stateful users against the real stack on a CI runner, and an independent auditor reads both databases and the PSP's ledger afterwards. It counts oversells, duplicate charges, orphan charges and unresolved users, and the run fails on anything but zero. On a public CI run with 50,000<!--=run:ci-45967942970-h-50000:config.users--> users it found 0<!--=run:ci-45967942970-h-50000:audit.oversold--> oversells, 0<!--=run:ci-45967942970-h-50000:audit.duplicate_charges--> duplicate charges, 0<!--=run:ci-45967942970-h-50000:audit.orphan_charges--> orphan charges and 0<!--=run:ci-45967942970-h-50000:audit.unresolved_users--> users without an answer. The same auditor caught 32<!--=run:ci-46099890044-b0-10000:audit.oversold--> oversells and 18<!--=run:ci-46099890044-b0-10000:audit.duplicate_charges--> duplicate charges in the naive baseline, so it isn't blind. Latency I report honestly: checkout p95 is a median of 628.7 ms<!--=claim:checkout_p95_ms:median--> over three 30k runs, and the range is wide because GitHub's shared runners differ machine to machine."
 
-*(Baseline numbers: laptop run `p5b-b0`, [P5b report](reports/P5b-rush.md) §4.1. Headline: P8b.)*
+*(All numbers: CI runs at commit `9bca062`, [RESULTS](RESULTS.md).)*
 
 ## 2. The design story (how it got here)
 1. **P1–P3: correctness first, on Postgres alone.** Schema constraints for I1/I2/I4 (`tickets UNIQUE(event_id, seat_no)`, the partial unique index `payments_one_live_per_order`, `event_user_quota` CHECK). Then TTL holds with fencing, then the payment path and MockPay, with its faults and ledger. Every path got concurrency tests under `-race` before anything was fast.
@@ -93,7 +93,8 @@ Admission is a **sliding lease**, not a fixed window.
 - **"Checkout p95"** (SPEC §5) is the client-side p95 over `POST /holds`, `/orders`, `/orders/{id}/pay` and `/orders/{id}/confirm` during the rush window.
 - **Coordinated omission:** every request is recorded against its **intended** start time, not the time it actually went out (`Recorder.Record(rt, intended, end, ...)`, `internal/rush/metrics.go`; `intended` is threaded through `user.send` in `internal/rush/user.go`). If the generator falls behind schedule, that delay counts as latency instead of silently disappearing.
 - **Recording:** HdrHistogram per route, from 1 µs to 60 s at 3 significant digits.
-- **Self-check:** the swarm measures its own schedule lag (`RecordLag`). A run with lag p99 > 100 ms is flagged **generator-bound** and can't be used for SLO claims (LOADTEST §3.4). That rule is why the 20k direct runs are reported as "the cascade is gone", not as latency numbers.
+- **Self-check:** the swarm measures its own schedule lag (`RecordLag`). A run with lag p99 > 100 ms is flagged **generator-bound** and can't be used for SLO claims (LOADTEST §3.4). That rule is why the 20k direct runs are reported as "the cascade is gone", not as latency numbers, and why the H 50,000 CI run (lag p99 1,433.6 ms<!--=run:ci-45967942970-h-50000:generator.lag_p99_ms-->) proves correctness but supplies no latency.
+- **Across runs:** latency is the **median** over every non-bound run of a size, with its min–max range and each run's runner, never one picked run (`web/lib/results.ts` `aggregateSizes`, `latencyClaim`; [ADR 0021](adr/0021-results-publication-rules.md)). §5.6 explains why.
 
 ### Q11. Why a custom swarm *and* k6?
 A k6 VU costs megabytes, so 50,000 stateful users, each with its own session, its own keep-alive connection, its own idempotency keys and a full journey, don't fit on one machine. Goroutines do. k6 (`grafana/k6` from Docker) cross-checks the numbers with an industry tool at lower concurrency: K1 is a queue-join spike and K2 is checkout capacity (`loadtest/k6/`, LOADTEST §5). Two independent instruments that agree are worth more than one I wrote myself.
@@ -106,10 +107,10 @@ It doesn't trust the system under test. `sluice audit` (`internal/audit/`):
 4. **The rest:** quota, stuck holds, Redis-vs-PG drift, ticket/order consistency, admitted-after-sold-out and unresolved users.
 5. **Exit code:** 0 pass, 1 fail, 2 settle timeout. The CI gate (`loadtest/ci/verdict.py`) fails the workflow on anything but 0.
 
-Its sensitivity is tested by the naive baselines. On the laptop, B0 reported **17 oversold and 19 duplicate charges**, B1 **27 duplicate charges** with 0 oversold, and the full design 0 everywhere (`docs/results/p5b/<run>/summary.json`, [P5b report](reports/P5b-rush.md) §4.1). An auditor that has never failed proves nothing.
+Its sensitivity is tested by the naive baselines. On CI, B0 reported **32<!--=run:ci-46099890044-b0-10000:audit.oversold--> oversold and 18<!--=run:ci-46099890044-b0-10000:audit.duplicate_charges--> duplicate charges** (plus 3<!--=run:ci-46099890044-b0-10000:audit.orphan_charges--> orphan charges), B1 **26<!--=run:ci-46099904499-b1-10000:audit.duplicate_charges--> duplicate charges** with 0<!--=run:ci-46099904499-b1-10000:audit.oversold--> oversold, and every run meant to pass on that commit, 9<!--=correctness:runs_clean--> of 9<!--=correctness:runs_expected_clean-->, came out 0 everywhere ([RESULTS](RESULTS.md) §1, §6). The laptop baselines in P5b showed the same pattern ([P5b report](reports/P5b-rush.md) §4.1). An auditor that has never failed proves nothing.
 
 ### Q13. Why is CI the canonical environment, and what are its caveats?
-The laptop shares one Docker VM between the swarm, Caddy, 3 API replicas, Postgres, Redis, Prometheus and Grafana, plus the IDE. Latency there is noise: in P7b three interleaved SMOKE runs of the same code spread 1.6× (§4.2). A `workflow_dispatch` run on a fresh `ubuntu-latest` runner is reproducible by anyone, publishes its artifact, and pins a commit SHA. The caveats go on the results page: it's one shared-CPU machine, the generator competes with the system, and MockPay stands in for a real PSP. That proves correctness under real concurrency. It isn't a capacity plan.
+The laptop shares one Docker VM between the swarm, Caddy, 3 API replicas, Postgres, Redis, Prometheus and Grafana, plus the IDE. Latency there is noise: in P7b three interleaved SMOKE runs of the same code spread 1.6× (§4.2). A `workflow_dispatch` run on a fresh `ubuntu-latest` runner is reproducible by anyone, publishes its artifact, and pins a commit SHA. The caveats go on the results page: it's one shared-CPU machine, the generator competes with the system, MockPay stands in for a real PSP, and **the machine itself varies**: GitHub places a run on an AWS- or Azure-hosted VM, and that moved checkout p95 by more than 10× on identical code (§5.6). That proves correctness under real concurrency. It isn't a capacity plan, and a latency from one run isn't a number.
 
 ### Q14. What breaks first at 10×?
 On one box, Postgres CPU. In P7a the pool metrics showed all 3 × 24 request connections checked out, with ~2.6 cores of Postgres on a shared laptop. More connections would add contention, not throughput ([ADR 0013](adr/0013-readiness-and-load-shedding.md)). The path forward is already prepared (ARCHITECTURE §8):
@@ -158,3 +159,62 @@ On one box, Postgres CPU. In P7a the pool metrics showed all 3 × 24 request con
 ### 4.5 Smaller things found on the way
 - **Postgres healthcheck race:** `pg_isready` over the Unix socket answered from the entrypoint's temporary server, so migrate hit `connection refused`. The fix was to check over TCP ([P7b report](reports/P7b-hardening.md) §1).
 - **`/pay/metrics` was public** through the front door. MockPay's Prometheus metrics were reachable on :8000 and so would have been reachable through the demo tunnel. Caddy now answers 404, and Prometheus still scrapes in-network ([ADR 0016](adr/0016-live-demo-path.md), [P8a report](reports/P8a-docs-demo.md)).
+
+---
+
+## 5. The CI journey: from the first CI run to a green 50k
+Every step below was found by a CI run failing or looking wrong, then diagnosed from the artifact before anything was changed.
+
+### 5.1 The first run couldn't publish its own results
+- **Symptom:** the first CI rush (run `45766424648`, SMOKE) ran fine, but the job summary and the artifact upload couldn't read the results.
+- **Cause:** the containers run as uid 65532 and wrote `0600` files into `0750` directories, which the runner user couldn't read.
+- **Fix** (commit `5fed0c9`, [ADR 0015](adr/0015-ci-rush-workflow.md) addendum):
+  - `rush` and `audit` run as the runner's uid/gid;
+  - result files are `0644` and directories `0755`, with a Linux mode test;
+  - an always-run step chowns the results before the upload;
+  - `verdict.py` and the summary step now name an unreadable file instead of silently passing.
+- **Lesson:** a gate that can't read its input must fail loudly.
+
+### 5.2 The first H 50,000: correct, but 12,967 users never got an answer
+- **Symptom:** run `45781258193` had 0<!--=run:ci-45781258193-h-50000:audit.oversold--> oversold and 0<!--=run:ci-45781258193-h-50000:audit.duplicate_charges--> duplicate charges, but 12,967<!--=run:ci-45781258193-h-50000:outcomes.UNRESOLVED--> unresolved users.
+- **Diagnosis** ([report](reports/P8-h50k-diagnosis.md)): a **retry storm**. A healthy waiting user polled every 15 s, but a *timed-out* poll retried after 0.25–2 s. So the more overloaded the box got, the faster every client polled. 83% of all requests were status polls, and the server's offers expired unclaimed while their owners were stuck in retry loops. <!-- verify:config -->
+- **Fix** ([ADR 0017](adr/0017-poll-pacing-and-client-backoff.md)):
+  - **Failure backoff is floored at the server's own pacing**, with full jitter, in the swarm and the web client alike. Overload can only slow a client down.
+  - **`retry_after` is position-aware:** users far back are told to wait longer (`internal/queue/service.go` `waitingRetry`). `safeWait` bounds the wait so a client that obeys it can never miss its offer. `TestWaitingRetryNeverSkipsAnOffer` checks that over a grid, and it caught a bug in my first formula.
+  - Pre-queue polls are jittered across [T0, T0+5 s], so 35,000 lottery resolutions don't land in one half-second.
+
+### 5.3 Caddy ejected every replica at once
+- **Symptom:** in that same run, Caddy logged 24,632 `no upstreams available` in the T0 minute. The replicas were starved for CPU, so their cached `/readyz` missed the 2 s health timeout, and Caddy marked all three down together. <!-- verify:config -->
+- **Fix** (ADR 0013 addendum):
+  - more tolerant health checks (5 s timeout, 5 fails);
+  - a **panic fallback**: when no upstream is healthy, `/api/*` goes to the replicas anyway, tagged `X-Upstream-Fallback`.
+- **The principle:** a slow replica is better than no replica. A health check must not turn overload into an outage.
+
+### 5.4 The load generator was the bottleneck
+- **Symptom:** after the fixes, H 50,000 run `45930086030` was still generator-bound, and the swarm itself was starved for CPU.
+- **Diagnosis:** from the swarm's own pprof: about 36% of samples were in net/http's per-connection read/write goroutines, plus dialling, scheduler and GC. Each simulated user cost about 3 goroutines and two `bufio` buffers.
+- **Fix** ([ADR 0019](adr/0019-swarm-dedicated-client.md)): a minimal HTTP/1.1 client per user, driven by the user's own goroutine over its one keep-alive connection (`internal/rush/conn.go` `userConn`).
+  - `TestUserConnWireFormat` proves the server sees byte-identical requests.
+  - On the laptop at 15k users, CPU per 1k requests fell from 961.04 to 599.95 CPU-ms, and GC CPU fell from 59.17 s to 7.71 s ([report](reports/P8-swarm-efficiency.md)).
+- **Also found there:** the swarm's CPU self-check paired a CPU reading with a later wall-clock time after a preemption, which is how it reported 12 "cores" on a 4-core box. It's fixed with a bracketed read and a test that injects the stall.
+- **Where it ended up:** at 50,000 users on 4 shared vCPUs the swarm is still generator-bound (lag p99 1,433.6 ms<!--=run:ci-45967942970-h-50000:generator.lag_p99_ms--> in the green run). That is why the 50k run is the correctness claim and latency is quoted at 30k.
+
+### 5.5 TOKEN_EXPIRED: a real bug the overload exposed
+- **Symptom:** 14 × 401 `TOKEN_EXPIRED` anomalies on hold, order, release and leave in run `45930086030` (from its job summary; that artifact isn't curated). The earlier run `45781258193` shows the same pattern in its `summary.json` `anomalies`.
+- **Cause:** the admission token's hard cap could fall *inside* a legitimate hold's lifetime. A user who took a hold just before the cap then couldn't create the order, or even release the seats. The web client would also tell them "nothing was held" while the seats stayed held. It contradicted API.md too.
+- **Fix** ([ADR 0018](adr/0018-admission-spend-grace.md)): a spend grace equal to `HOLD_TTL`. Past the cap, the token may only turn the caller's own live hold into an order, or release or leave. It can never renew the admission.
+- **The test caught a second bug:** JWT validation checks expiry before audience. So on a two-audience route, the first audience's "expired" error stopped the loop before the grace path was tried.
+- **Still open:** the green 50k run shows one `release:409 ORDER_STATE`. A retry past the cap met a hold that an earlier attempt had already turned into an order, and the gate accepts only `ACTIVE` holds. Nobody was charged. The fix, returning the existing order, is future work ([RESULTS](RESULTS.md) §5).
+
+### 5.6 Runner variance, and why I report a median
+- **Symptom:** H 30,000 on one runner gave checkout p95 334.8 ms<!--=run:ci-46098321286-h-30000:latency_ms.checkout.p95-->, and H 20,000 on another gave 2,465.8 ms<!--=run:ci-46098346188-h-20000:latency_ms.checkout.p95-->. Neither run was generator-bound.
+- **Diagnosis:**
+  - The kernel in `runner.md` showed the first VM was AWS-hosted and the second Azure-hosted.
+  - On Azure the stack spent more CPU per request, the T0 burst saturated it (error rate 3.37%<!--=run:ci-46098346188-h-20000:errors.rate|pct--> vs 0.00%<!--=run:ci-46098321286-h-30000:errors.rate|pct-->), and after the burst both ran single-digit-millisecond status polls.
+  - Six runs later the pattern held. 30k gave 334.8 ms<!--=run:ci-46098321286-h-30000:latency_ms.checkout.p95--> and 628.7 ms<!--=run:ci-46845954428-h-30000:latency_ms.checkout.p95--> on AWS and 4,661.2 ms<!--=run:ci-46845983220-h-30000:latency_ms.checkout.p95--> on Azure. All three 20k runs drew Azure and still spread about 4× (939<!--=run:ci-46846004786-h-20000:latency_ms.checkout.p95-->–3,948.5 ms<!--=run:ci-46846025489-h-20000:latency_ms.checkout.p95-->).
+- **What I did:**
+  - Correctness is the headline: 9<!--=correctness:runs_clean--> of 9 runs at that commit had every invariant at 0.
+  - Latency is the median over every non-bound run of a size, with its range and each run's runner, quoted at the largest size with 3 such runs: 628.7 ms<!--=claim:checkout_p95_ms:median--> at 30k.
+  - `task verify:results` fails if any published number drifts from the summaries.
+  - The workflow now records the CPU model and steal time, so the next variance can be explained, not just observed.
+- **The interview point:** picking the 334.8 ms run would have been easy and false. Reporting the median with its range is less impressive and true.

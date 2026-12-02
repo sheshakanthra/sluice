@@ -1,0 +1,72 @@
+{
+  "repo": "https://github.com/sheshakanthra/sluice",
+  "headline": "ci-45967942970-h-50000",
+  "runs": [
+    {
+      "run_id": "ci-45967942970-h-50000",
+      "role": "headline",
+      "note": "Correctness headline: 50,000 users through the waiting room"
+    },
+    {
+      "run_id": "ci-46098321286-h-30000",
+      "role": "size",
+      "note": ""
+    },
+    {
+      "run_id": "ci-46845954428-h-30000",
+      "role": "size",
+      "note": ""
+    },
+    {
+      "run_id": "ci-46845983220-h-30000",
+      "role": "size",
+      "note": ""
+    },
+    {
+      "run_id": "ci-46098346188-h-20000",
+      "role": "size",
+      "note": ""
+    },
+    {
+      "run_id": "ci-46846004786-h-20000",
+      "role": "size",
+      "note": ""
+    },
+    {
+      "run_id": "ci-46846025489-h-20000",
+      "role": "size",
+      "note": ""
+    },
+    {
+      "run_id": "ci-45969219186-smoke-5000",
+      "role": "smoke",
+      "note": ""
+    },
+    {
+      "run_id": "ci-46099890044-b0-10000",
+      "role": "baseline",
+      "note": "B0: no locks, no keys. The auditor must catch oversells and double charges"
+    },
+    {
+      "run_id": "ci-46099904499-b1-10000",
+      "role": "baseline",
+      "note": "B1: locks, no idempotency. The auditor must catch double charges"
+    },
+    {
+      "run_id": "ci-46099915926-b2-10000",
+      "role": "baseline",
+      "note": "B2: locks and idempotency, no waiting room"
+    },
+    {
+      "run_id": "ci-45781258193-h-50000",
+      "role": "history",
+      "note": "Before ADR 0017: timed-out polls retried faster than healthy ones (retry storm) and Caddy ejected every replica at T0"
+    }
+  ],
+  "missing": [
+    {
+      "gh_run": 45930086030,
+      "note": "H 50000 at 175c887, after ADR 0017: the swarm itself was starved for CPU and the audit failed on unresolved users. Artifact not in the repo, so no numbers are published from it"
+    }
+  ]
+}

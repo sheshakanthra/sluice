@@ -33,6 +33,13 @@ VALUES (@slug, @name, @venue, @starts_at, @prequeue_opens_at, @sale_opens_at,
         @capacity, @price_paise, @max_per_user, @status, @layout)
 ON CONFLICT (slug) DO NOTHING;
 
+-- name: RollDepartureForward :execrows
+-- Seed keeps the demo departure ahead of the clock: a kept volume would
+-- otherwise show a train that already left. Only ever moves starts_at later,
+-- and only to a time after the sale opens (the table CHECK).
+UPDATE events SET starts_at = @starts_at
+WHERE slug = @slug AND starts_at < @starts_at AND sale_opens_at < @starts_at;
+
 -- name: SetEventSchedule :execrows
 UPDATE events
 SET prequeue_opens_at = @prequeue_opens_at, sale_opens_at = @sale_opens_at,

@@ -1,0 +1,140 @@
+{
+  "event": "rush-1128-025017",
+  "event_id": "01a22010-4df5-73eb-b732-8c5922fb3ba8",
+  "mode": "naive",
+  "started_at": "2026-11-28T02:52:05.636703969Z",
+  "finished_at": "2026-11-28T02:52:36.733247089Z",
+  "settle": {
+    "seconds": 31.067268006,
+    "timed_out": false,
+    "polls": 33,
+    "reconcile": [
+      {
+        "orphans_fixed": 0,
+        "duplicates_fixed": 0,
+        "converged": 0,
+        "captures_requeued": 0,
+        "dead_holds_settled": 0,
+        "inventory_repaired": 0
+      },
+      {
+        "orphans_fixed": 0,
+        "duplicates_fixed": 0,
+        "converged": 0,
+        "captures_requeued": 0,
+        "dead_holds_settled": 0,
+        "inventory_repaired": 0
+      },
+      {
+        "orphans_fixed": 0,
+        "duplicates_fixed": 0,
+        "converged": 0,
+        "captures_requeued": 0,
+        "dead_holds_settled": 0,
+        "inventory_repaired": 0
+      }
+    ],
+    "pending_at_end": {
+      "jobs": 0,
+      "expired_holds": 0,
+      "webhooks": 0,
+      "young_intents": 0
+    }
+  },
+  "checks": [
+    {
+      "name": "oversold",
+      "count": 32,
+      "pass": false,
+      "detail": {
+        "capacity": 500,
+        "excess_over_capacity": 16,
+        "issued": 516,
+        "seats_sold_more_than_once": 16,
+        "source": "naive_sales"
+      },
+      "examples": [
+        "seat 1 sold to 2 orders",
+        "seat 3 sold to 2 orders",
+        "seat 6 sold to 2 orders",
+        "seat 45 sold to 2 orders",
+        "seat 137 sold to 2 orders"
+      ]
+    },
+    {
+      "name": "duplicate_charges",
+      "count": 18,
+      "pass": false,
+      "detail": {
+        "definition": "merchant_refs (orders) with more than 1 captured intent net of refunds",
+        "extra_charges": 18,
+        "refs_in_ledger": 468
+      },
+      "examples": [
+        "01a22010-d5b8-7b71-ad7c-9be8108dacbf: 2 captured, 0 refunded",
+        "01a22010-d652-7613-98c6-f7aa2cba82c4: 2 captured, 0 refunded",
+        "01a22010-d696-7db4-b471-f5f9777794a2: 2 captured, 0 refunded",
+        "01a22010-d722-7691-ba6d-555d27226ccb: 2 captured, 0 refunded",
+        "01a22010-d7ac-7bf9-9bfb-4e8f317fb50d: 2 captured, 0 refunded"
+      ]
+    },
+    {
+      "name": "orphan_charges",
+      "count": 3,
+      "pass": false,
+      "detail": {
+        "definition": "captured-not-refunded intents whose order is not CONFIRMED"
+      },
+      "examples": [
+        "01a22010-de5b-703e-b357-124b9b3477c3: 1 captured, order not CONFIRMED",
+        "01a22010-e02a-78be-9cb1-bdd0222b59dc: 1 captured, order not CONFIRMED",
+        "01a22010-ec9c-77cf-a4e1-968279ac1c84: 1 captured, order not CONFIRMED"
+      ]
+    },
+    {
+      "name": "quota_violations",
+      "count": 0,
+      "pass": true,
+      "detail": {
+        "max_per_user": 4
+      }
+    },
+    {
+      "name": "stuck_holds",
+      "count": null,
+      "pass": true,
+      "note": "naive mode has no holds"
+    },
+    {
+      "name": "inventory_drift",
+      "count": null,
+      "pass": true,
+      "note": "naive mode keeps no Redis inventory"
+    },
+    {
+      "name": "ticket_order_consistency",
+      "count": 5,
+      "pass": false,
+      "examples": [
+        "seat 3: order 01a22010-ec9c-77cf-a4e1-968279ac1c84 is FAILED",
+        "seat 140: order 01a22010-de5b-703e-b357-124b9b3477c3 is FAILED",
+        "seat 399: order 01a22010-e02a-78be-9cb1-bdd0222b59dc is FAILED",
+        "seat 458: order 01a22010-d678-79fa-82bb-ab4377665654 is FAILED",
+        "seat 486: order 01a22010-d990-7497-9f8f-092abe612280 is FAILED"
+      ]
+    },
+    {
+      "name": "admitted_after_soldout",
+      "count": null,
+      "pass": true,
+      "note": "direct mode: no waiting room, no admissions"
+    },
+    {
+      "name": "unresolved_users",
+      "count": 0,
+      "pass": true
+    }
+  ],
+  "passed": false,
+  "exit_code": 1
+}

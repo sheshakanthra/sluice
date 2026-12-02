@@ -74,6 +74,10 @@ func TestSeedIsIdempotent(t *testing.T) {
 	if !res[0].SaleOpensAt.Equal(now.Add(10 * time.Minute)) {
 		t.Fatalf("second seed re-timed the event: %v", res[0].SaleOpensAt)
 	}
+	// The departure (only) is kept DepartureLead ahead of the re-seed.
+	if !res[0].StartsAt.Equal(now.Add(time.Hour + events.DepartureLead)) {
+		t.Fatalf("second seed: departure %v, want %v", res[0].StartsAt, now.Add(time.Hour+events.DepartureLead))
+	}
 	if second := count(t, q); second != first {
 		t.Fatalf("after second seed: %+v, want %+v", second, first)
 	}
@@ -114,6 +118,60 @@ func TestSeedIsIdempotent(t *testing.T) {
 	}
 	if c := count(t, q); c != first {
 		t.Fatalf("after refused capacity change: %+v", c)
+	}
+}
+
+// A kept demo volume re-seeded days later must not show a train that already
+// left: every re-seed moves a departure that is less than DepartureLead away
+// to DepartureLead after max(now, sale opening), and never moves it earlier.
+// "departs" is read back from Postgres, not only from the result.
+func TestSeedRollsDepartureForward(t *testing.T) {
+	pool, _ := pg.NewMigratedDB(t)
+	ctx := context.Background()
+	q := gen.New(pool)
+	seedAt := time.Date(2026, 11, 27, 4, 30, 0, 0, time.UTC)
+	departs := func(slug string) time.Time {
+		t.Helper()
+		ev, err := q.GetEventBySlug(ctx, slug)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return ev.StartsAt.UTC()
+	}
+
+	if _, err := events.Seed(ctx, pool, events.DefaultSpecs(), seedAt); err != nil {
+		t.Fatal(err)
+	}
+	cases := []struct {
+		name   string
+		at     time.Time
+		tatkal time.Time // tatkal's sale opened at seedAt+10m and is never re-timed by seed
+		quiet  time.Time
+	}{
+		{"first seed", seedAt, seedAt.Add(10*time.Minute + events.DepartureLead), seedAt.Add(events.DepartureLead)},
+		{"re-seed an hour later: kept DepartureLead ahead", seedAt.Add(time.Hour),
+			seedAt.Add(time.Hour + events.DepartureLead), seedAt.Add(time.Hour + events.DepartureLead)},
+		{"re-seed a minute later: still far enough ahead, unchanged", seedAt.Add(time.Hour - time.Minute),
+			seedAt.Add(time.Hour + events.DepartureLead), seedAt.Add(time.Hour + events.DepartureLead)},
+		{"re-seed five days later: rolled forward", seedAt.Add(5 * 24 * time.Hour),
+			seedAt.Add(5*24*time.Hour + events.DepartureLead), seedAt.Add(5*24*time.Hour + events.DepartureLead)},
+		{"re-seed with an older clock: never earlier", seedAt.Add(2 * time.Hour),
+			seedAt.Add(5*24*time.Hour + events.DepartureLead), seedAt.Add(5*24*time.Hour + events.DepartureLead)},
+	}
+	for _, tc := range cases {
+		res, err := events.Seed(ctx, pool, events.DefaultSpecs(), tc.at)
+		if err != nil {
+			t.Fatalf("%s: %v", tc.name, err)
+		}
+		if got := departs(events.SlugTatkal); !got.Equal(tc.tatkal) || !res[0].StartsAt.Equal(tc.tatkal) {
+			t.Errorf("%s: tatkal departs %v (result %v), want %v", tc.name, got, res[0].StartsAt, tc.tatkal)
+		}
+		if got := departs(events.SlugQuiet); !got.Equal(tc.quiet) {
+			t.Errorf("%s: quiet-tuesday departs %v, want %v", tc.name, got, tc.quiet)
+		}
+		if !res[0].SaleOpensAt.Equal(seedAt.Add(10 * time.Minute)) {
+			t.Errorf("%s: re-seed re-timed the sale: %v", tc.name, res[0].SaleOpensAt)
+		}
 	}
 }
 

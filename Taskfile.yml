@@ -157,6 +157,17 @@ tasks:
     cmds:
       - node web/scripts/serve-static.mjs 4173
 
+  # ---------- published results (P8b) ----------
+  results:build:
+    desc: "Rebuild web/public/results/latest/*.json and the generated blocks in README, docs/RESULTS.md, docs/RESUME.md from docs/results/ci. Add -- --curate to first copy new CI artifacts from loadtest/results"
+    cmds:
+      - node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON web/scripts/build-replay.mjs {{.CLI_ARGS}}
+
+  verify:results:
+    desc: "Fail if any published result number (README, RESULTS, RESUME, INTERVIEW tags, the web results files) differs from docs/results/ci/*/summary.json"
+    cmds:
+      - node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON web/scripts/verify-results.mjs
+
   web:budget:
     desc: "JS budgets: framework + at most 50 KB app code per route (ADR 0012); run after web:build"
     cmds:

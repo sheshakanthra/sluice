@@ -39,16 +39,16 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
 
-      - uses: actions/setup-go@v5
+      - uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
           cache: false
 
-      - uses: arduino/setup-task@v2
+      - uses: arduino/setup-task@v3
         with:
           version: ${{ env.TASK_VERSION }}
           repo-token: ${{ secrets.GITHUB_TOKEN }}
@@ -110,6 +110,10 @@ jobs:
             echo "nproc: $(nproc)"
             free -m
             uname -srm
+            # Runner variance (P8b): which CPU this VM has, and its CPU time
+            # (field 8 of the cpu line is steal) before the run.
+            lscpu | grep -E '^(Model name|Hypervisor vendor|Thread\(s\) per core):' || true
+            echo "proc_stat_before: $(grep '^cpu ' /proc/stat)"
             docker version --format 'docker {{.Server.Version}}'
             docker compose version
             echo "commit: ${GITHUB_SHA}"
@@ -167,6 +171,9 @@ jobs:
         run: |
           dir="loadtest/results/$RUN_ID"
           mkdir -p "$dir"
+          # CPU time after the run: steal (field 8) minus the before value is
+          # time the hypervisor took from this VM during the rush.
+          printf '\nproc_stat_after: %s\n' "$(grep '^cpu ' /proc/stat)" >> runner.md
           cp runner.md "$dir/runner.md"
           if [ -f docker-stats.csv ]; then
             gzip -c docker-stats.csv > "$dir/docker-stats.csv.gz"
@@ -233,7 +240,7 @@ jobs:
       # LOADTEST §7 step 5.
       - name: Upload results
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: rush-${{ steps.params.outputs.run_id }}
           path: loadtest/results/${{ steps.params.outputs.run_id }}

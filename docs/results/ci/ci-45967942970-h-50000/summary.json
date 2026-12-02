@@ -1,0 +1,195 @@
+{
+  "run_id": "ci-45967942970-h-50000",
+  "git_sha": "9bca062",
+  "scenario": "H",
+  "started_at": "2026-11-27T08:45:49.860579335Z",
+  "env": {
+    "runner": "github-actions-ubuntu-latest",
+    "cpus": 4,
+    "ram_gb": 15.3,
+    "go": "go1.27.4",
+    "postgres": "18.7",
+    "redis": "8.10.3"
+  },
+  "config": {
+    "users": 50000,
+    "seats": 500,
+    "hold_ttl_s": 60,
+    "payment_hold_ttl_s": 90,
+    "api_replicas": 3,
+    "event": "rush-1127-084507",
+    "conn": "dedicated",
+    "arrival": "pre=0.7:-10s..0s,post=0.3:0s..10s",
+    "opens_in_s": 30,
+    "seed": 42,
+    "direct": false
+  },
+  "load": {
+    "peak_in_system": 49508,
+    "requests": 974116,
+    "peak_rps": 17335,
+    "mean_rps": 3491.5,
+    "generator_lag_p99_ms": 1433.6
+  },
+  "outcomes": {
+    "TICKET": 408,
+    "SOLD_OUT": 49462,
+    "NO_SEAT": 82,
+    "PAYMENT_FAILED": 4,
+    "ABANDONED": 44,
+    "UNRESOLVED": 0,
+    "seats_sold": 500
+  },
+  "timing": {
+    "t0": "2026-11-27T08:46:19.872Z",
+    "first_sale_s": 54.4,
+    "sold_out_s": 235,
+    "drain_s": 268.3,
+    "window_from_s": -10
+  },
+  "latency_ms": {
+    "availability": {
+      "p50": 1643.5,
+      "p95": 11255.8,
+      "p99": 13180.9,
+      "max": 18268.2,
+      "n": 224
+    },
+    "checkout": {
+      "p50": 1573.9,
+      "p95": 9445.4,
+      "p99": 13656.1,
+      "max": 18153.5,
+      "n": 1719
+    },
+    "confirm": {
+      "p50": 0,
+      "p95": 0,
+      "p99": 0,
+      "max": 0,
+      "n": 0
+    },
+    "hold": {
+      "p50": 1640.4,
+      "p95": 10706.9,
+      "p99": 14393.3,
+      "max": 18153.5,
+      "n": 816
+    },
+    "join": {
+      "p50": 5181.4,
+      "p95": 10379.3,
+      "p99": 12591.1,
+      "max": 19103.7,
+      "n": 129817
+    },
+    "leave": {
+      "p50": 736.3,
+      "p95": 3174.4,
+      "p99": 8962,
+      "max": 9134.1,
+      "n": 130
+    },
+    "order": {
+      "p50": 1579,
+      "p95": 4526.1,
+      "p99": 9625.6,
+      "max": 16638,
+      "n": 427
+    },
+    "pay": {
+      "p50": 1515.5,
+      "p95": 6086.7,
+      "p99": 8978.4,
+      "max": 12279.8,
+      "n": 476
+    },
+    "payments": {
+      "p50": 649.2,
+      "p95": 1425.4,
+      "p99": 1425.4,
+      "max": 1425.4,
+      "n": 8
+    },
+    "release": {
+      "p50": 2017.3,
+      "p95": 2299.9,
+      "p99": 2299.9,
+      "max": 2299.9,
+      "n": 3
+    },
+    "session": {
+      "p50": 6160.4,
+      "p95": 11280.4,
+      "p99": 12853.2,
+      "max": 19054.6,
+      "n": 179963
+    },
+    "status": {
+      "p50": 1.4,
+      "p95": 8093.7,
+      "p99": 10018.8,
+      "max": 19103.7,
+      "n": 662252
+    }
+  },
+  "errors": {
+    "rate": 0.3507539143182126,
+    "5xx": 2446,
+    "timeouts": 335435,
+    "transport": 3794
+  },
+  "business": {
+    "409": 113,
+    "422": 0,
+    "429": 0
+  },
+  "anomalies": {
+    "release:409 ORDER_STATE": 1
+  },
+  "generator": {
+    "lag_p99_ms": 1433.6,
+    "lag_max_ms": 5529.6,
+    "cpu_cores_max": 3.4,
+    "cpu_cores_mean": 0.96,
+    "goroutines_max": 67967,
+    "generator_bound": true,
+    "stats_samples": 237,
+    "stats_failed": 37,
+    "cpu_samples_invalid": 1,
+    "cpu_seconds": 370.23,
+    "cpu_cores_run_mean": 1.24,
+    "cpu_ms_per_1k_requests": 380.06,
+    "gc_cycles": 13,
+    "gc_cpu_seconds": 5.68,
+    "heap_live_peak_mb": 202.14,
+    "pprof": true
+  },
+  "records": {
+    "admitted_after_soldout": 0,
+    "admissions": 573,
+    "sold_out_seen_at": "2026-11-27T08:50:14.877236735Z",
+    "sold_out_grace_ms": 1000
+  },
+  "audit": {
+    "mode": "normal",
+    "oversold": 0,
+    "duplicate_charges": 0,
+    "orphan_charges": 0,
+    "quota_violations": 0,
+    "stuck_holds": 0,
+    "inventory_drift": 0,
+    "ticket_order_consistency": 0,
+    "admitted_after_soldout": 0,
+    "unresolved_users": 0,
+    "settle_s": 2.3,
+    "settle_timed_out": false,
+    "passed": true,
+    "exit_code": 0
+  },
+  "headline": {
+    "checkout_p95_ms": 9445.4,
+    "status_p95_ms": 8093.7,
+    "peak_rps": 17335
+  }
+}

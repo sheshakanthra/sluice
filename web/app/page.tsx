@@ -1,13 +1,14 @@
-import { ArrowRight, ArrowUpRight, Info } from "lucide-react";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 
-import { EventCards, ResultStrip } from "@/components/landing-parts";
+import { EventCards, ProvenTicketNumbers, ResultStrip } from "@/components/landing-parts";
 import { SiteHeader } from "@/components/site-header";
-import { Perforation, PerforationVertical, TicketStub } from "@/components/ticket-stub";
+import { Perforation, TicketStub } from "@/components/ticket-stub";
 
-// Landing (DESIGN-BRIEF §3): the pitch, the two events, "how it survives a
-// rush" in four stops, the latest recorded result (labelled with its run) and
-// the way into Rush Control. Static: the live parts are client islands.
+// Landing (DESIGN-BRIEF §3): the pitch, the rush ticket with the numbers the
+// H 50,000 CI run proved (linked to that run), the two events, "how it
+// survives a rush" in four stops, and the way into Rush Control. Static: the
+// numbers are client islands that read results/latest/*.json.
 
 const stops = [
   {
@@ -133,35 +134,7 @@ function RushTicket() {
 
       <Perforation />
 
-      <div className="flex flex-col">
-        <dl className="flex flex-col gap-1 px-6 pt-6 pb-4 sm:px-8 sm:pt-8">
-          <dt className="sign-label text-ink-muted">People in the rush</dt>
-          <dd className="tabular font-display text-[4.5rem] leading-none font-semibold text-ink sm:text-[5.5rem]">
-            50,000
-          </dd>
-        </dl>
-        <div className="grid grid-cols-[1fr_auto_1fr]">
-          <dl className="flex flex-col gap-1 px-6 pt-2 pb-6 sm:px-8 sm:pb-8">
-            <dt className="sign-label text-ink-muted">Oversold seats</dt>
-            <dd className="tabular font-display text-5xl leading-none font-semibold text-ink">0</dd>
-          </dl>
-          <PerforationVertical className="my-0 mb-6" />
-          <dl className="flex flex-col gap-1 px-6 pt-2 pb-6 sm:px-8 sm:pb-8">
-            <dt className="sign-label text-ink-muted">Double charges</dt>
-            <dd className="tabular font-display text-5xl leading-none font-semibold text-ink">0</dd>
-          </dl>
-        </div>
-      </div>
-
-      <div className="flex flex-col gap-2 bg-sunk px-6 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-8">
-        <p className="tabular font-display text-xl leading-7 font-semibold tracking-wide text-navy" aria-hidden="true">
-          50,000 · 0 · 0
-        </p>
-        <p className="flex items-center gap-2 text-sm leading-5 text-ink-muted">
-          <Info aria-hidden="true" className="size-4 shrink-0" />
-          Targets until a public CI run proves them
-        </p>
-      </div>
+      <ProvenTicketNumbers />
     </TicketStub>
   );
 }

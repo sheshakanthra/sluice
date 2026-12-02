@@ -318,7 +318,7 @@ Every per-event key carries the hash tag `{e:<eid>}`, so it's cluster-safe and L
 | `sl:{e:<eid>}:q:init` | STRING | `1` once the queue counters were initialised from `queue_snapshots` (zeros for a fresh event). `queue_join` / `queue_tick` answer `NOT_INIT` without it (ADR 0009) |
 | `sl:{e:<eid>}:q:opens` | STRING | T0 override in ms, set by admin open-sale; `queue_join` / `queue_tick` prefer it to the caller's cached `sale_opens_at` (ADR 0009) |
 | `sl:{e:<eid>}:audit` | HASH | live audit cache (oversold, dup, orphan, at_ms), written by the worker every 5 s |
-| `sl:{e:<eid>}:demo` | HASH | demo-rush metrics (bots, rps, p95s), demo mode only |
+| `sl:{e:<eid>}:demo` | HASH | Reserved, never written: the demo rush is cut from v1 (ADR 0020) |
 | `rate:sl:rl:<rule>:<ip or user>:<subject>` | — | redis_rate GCRA keys (the library prepends `rate:`) |
 
 Redis config: `appendonly yes`, `appendfsync everysec`, **`maxmemory-policy noeviction`** (a silent eviction would be data loss; writes must fail loudly instead).
@@ -367,6 +367,6 @@ Labels are `C<coach>-<1..50>`. `seat_no = (coach−1)×50 + (row−1)×5 + (col�
 ```
 Within a coach, `seat_no = first_seat_no + (row−1)×cols + (col−1)` and `label = <label>-<seat_no − first_seat_no + 1>`. Only the last coach can be partial (capacity not a multiple of 50).
 
-**Seed rules:** the rush event's `sale_opens_at = now + 10 min` (or `--opens-in`). quiet-tuesday goes on sale at seed time (`ON_SALE`). `prequeue_opens_at` = seed time, `starts_at = sale_opens_at + 24 h`. Re-running seed never modifies an existing event: it fills in missing seats and refuses a capacity mismatch. Re-time with the admin open-sale endpoint.
+**Seed rules:** the rush event's `sale_opens_at = now + 10 min` (or `--opens-in`). quiet-tuesday goes on sale at seed time (`ON_SALE`). `prequeue_opens_at` = seed time, `starts_at = sale_opens_at + 3 h` (`DepartureLead`). Re-running seed keeps an existing event's sale times, status, capacity and seats: it fills in missing seats and refuses a capacity mismatch. The one thing it changes is the departure: when `starts_at` is sooner than `max(now, sale_opens_at) + 3 h`, it is moved forward to that, never earlier (`RollDepartureForward`, ADR 0022), so a kept demo volume never shows a train that already left. Re-time the sale with the admin open-sale endpoint.
 
 `sluice seed --event loadtest-big --capacity 50000` (rush/test only) creates a large event for the k6 checkout-capacity test.

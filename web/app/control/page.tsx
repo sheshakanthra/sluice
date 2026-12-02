@@ -4,8 +4,8 @@
 // departures board. LIVE polls /stats every second; REPLAY scrubs through
 // results/latest/timeseries.json and labels every number with its run.
 
-import { useMutation, useQuery } from "@tanstack/react-query";
-import { Info, Zap } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { Info } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
@@ -23,8 +23,8 @@ import {
 import { ErrorProblem, Notice } from "@/components/notices";
 import { SiteHeader } from "@/components/site-header";
 import { SignalDot } from "@/components/ticket-stub";
-import { Button, buttonVariants } from "@/components/ui/button";
-import { demoRushAvailable, getEvent, getStats, type Stats, startDemoRush } from "@/lib/api";
+import { buttonVariants } from "@/components/ui/button";
+import { getEvent, getStats, type Stats } from "@/lib/api";
 import { formatCount, formatIST } from "@/lib/format";
 import { useReducedMotion } from "@/lib/hooks";
 import { useMode } from "@/lib/mode";
@@ -155,7 +155,6 @@ function LiveBoard({ slug }: { slug: string }) {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- history is derived from poll results over time
     setHistory((h) => [...h.slice(-119), latest]);
   }, [latest]);
-  const demo = useQuery({ queryKey: ["demo-rush-available"], queryFn: demoRushAvailable, staleTime: Infinity });
 
   const log = useMemo(() => liveLog(history), [history]);
   const s = latest?.s;
@@ -181,8 +180,6 @@ function LiveBoard({ slug }: { slug: string }) {
           </span>
         </p>
       </BoardHeading>
-
-      {demo.data && <DemoRush />}
 
       <Counters
         d={{
@@ -230,7 +227,10 @@ function LiveBoard({ slug }: { slug: string }) {
           <p className="flex gap-2 text-sm leading-5 text-ink-muted">
             <Info aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
             Server-side p95 per route is measured by the swarm during a rush; see the replay on{" "}
-            <Link href="/results/" className="font-semibold text-navy underline underline-offset-4">
+            <Link
+              href="/results/"
+              className="cursor-pointer rounded-sm font-semibold text-navy underline decoration-1 underline-offset-4 transition-[text-decoration-thickness] duration-150 hover:decoration-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy"
+            >
               Results
             </Link>
             .
@@ -276,25 +276,6 @@ function liveLog(history: LiveSample[]): LogLine[] {
   return out.reverse().slice(0, 40);
 }
 
-function DemoRush() {
-  const start = useMutation({ mutationFn: () => startDemoRush(2000, 20) });
-  return (
-    <Notice
-      tone="info"
-      icon={<Zap />}
-      title="Start a demo rush"
-      actions={
-        <Button onClick={() => start.mutate()} disabled={start.isPending || start.isSuccess}>
-          {start.isSuccess ? "Rush starting in 20 s" : "Start a demo rush"}
-        </Button>
-      }
-    >
-      <p>2,000 bots join the Tatkal event, which opens in 20 s. Join the line yourself and compete fairly.</p>
-      {start.error && <ErrorProblem error={start.error} />}
-    </Notice>
-  );
-}
-
 // ---------- REPLAY ----------
 
 function ReplayBoard() {
@@ -313,6 +294,8 @@ function ReplayBoard() {
       samples={ts.data.samples}
       label={replayLabel(ts.data.source)}
       note={ts.data.source.note}
+      bound={ts.data.source.generator_bound}
+      lagP99={ts.data.source.generator_lag_p99_ms}
       summary={sum.data}
     />
   );
@@ -322,11 +305,16 @@ function ReplayView({
   samples,
   label,
   note,
+  bound,
+  lagP99,
   summary,
 }: {
   samples: Sample[];
   label: string;
   note: string;
+  /** Generator-bound run: its latency is not a measurement of SLUICE, so it is not drawn (ADR 0021). */
+  bound: boolean;
+  lagP99: number;
   summary: NonNullable<ReturnType<typeof useSummary>["data"]>;
 }) {
   const reduced = useReducedMotion();
@@ -406,24 +394,41 @@ function ReplayView({
 
       <div className="grid grid-cols-1 gap-8 rounded-xl border border-rule bg-card p-4 sm:p-6 lg:grid-cols-[3fr_2fr]">
         <div className="flex flex-col gap-8">
-          <LiveSparkline
-            title="p95 latency, swarm-measured"
-            unit="ms"
-            marker={ph.index}
-            series={[
-              {
-                label: "Checkout",
-                values: samples.map((s, i) => (i <= ph.index && s.p95_checkout_ms > 0 ? s.p95_checkout_ms : null)),
-                color: "var(--navy)",
-              },
-              {
-                label: "Queue status",
-                values: samples.map((s, i) => (i <= ph.index && s.t >= -10 ? s.p95_status_ms : null)),
-                color: "var(--info)",
-                dashed: true,
-              },
-            ]}
-          />
+          {bound ? (
+            <Notice tone="info" title="Latency isn't shown for this run">
+              <p>
+                Its load generator fell behind (schedule lag p99 {formatCount(lagP99)} ms on a shared 4-vCPU runner), so
+                its timings measure the generator as much as SLUICE. This run proves correctness; latency comes from the
+                smaller runs on the{" "}
+                <Link
+                  href="/results/"
+                  className="cursor-pointer rounded-sm font-semibold text-navy underline decoration-1 underline-offset-4 transition-[text-decoration-thickness] duration-150 hover:decoration-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy"
+                >
+                  Results page
+                </Link>
+                .
+              </p>
+            </Notice>
+          ) : (
+            <LiveSparkline
+              title="p95 latency, swarm-measured"
+              unit="ms"
+              marker={ph.index}
+              series={[
+                {
+                  label: "Checkout",
+                  values: samples.map((s, i) => (i <= ph.index && s.p95_checkout_ms > 0 ? s.p95_checkout_ms : null)),
+                  color: "var(--navy)",
+                },
+                {
+                  label: "Queue status",
+                  values: samples.map((s, i) => (i <= ph.index && s.t >= -10 ? s.p95_status_ms : null)),
+                  color: "var(--info)",
+                  dashed: true,
+                },
+              ]}
+            />
+          )}
           <LiveSparkline
             title="Requests per second"
             unit="req/s"

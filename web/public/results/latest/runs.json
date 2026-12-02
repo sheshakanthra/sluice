@@ -1,0 +1,717 @@
+{
+  "repo": "https://github.com/sheshakanthra/sluice",
+  "headline": "ci-45967942970-h-50000",
+  "correctness": {
+    "git_sha": "9bca062",
+    "runs_expected_clean": 9,
+    "runs_clean": 9,
+    "runs": [
+      {
+        "run_id": "ci-45967942970-h-50000",
+        "scenario": "H",
+        "users": 50000,
+        "clean": true
+      },
+      {
+        "run_id": "ci-46098321286-h-30000",
+        "scenario": "H",
+        "users": 30000,
+        "clean": true
+      },
+      {
+        "run_id": "ci-46845954428-h-30000",
+        "scenario": "H",
+        "users": 30000,
+        "clean": true
+      },
+      {
+        "run_id": "ci-46845983220-h-30000",
+        "scenario": "H",
+        "users": 30000,
+        "clean": true
+      },
+      {
+        "run_id": "ci-46098346188-h-20000",
+        "scenario": "H",
+        "users": 20000,
+        "clean": true
+      },
+      {
+        "run_id": "ci-46846004786-h-20000",
+        "scenario": "H",
+        "users": 20000,
+        "clean": true
+      },
+      {
+        "run_id": "ci-46846025489-h-20000",
+        "scenario": "H",
+        "users": 20000,
+        "clean": true
+      },
+      {
+        "run_id": "ci-45969219186-smoke-5000",
+        "scenario": "SMOKE",
+        "users": 5000,
+        "clean": true
+      },
+      {
+        "run_id": "ci-46099915926-b2-10000",
+        "scenario": "B2",
+        "users": 10000,
+        "clean": true
+      }
+    ],
+    "baselines_caught": 2,
+    "baselines_total": 2
+  },
+  "runs": [
+    {
+      "run_id": "ci-45967942970-h-50000",
+      "gh_run": 45967942970,
+      "url": "https://github.com/sheshakanthra/sluice/actions/runs/45967942970",
+      "role": "headline",
+      "note": "Correctness headline: 50,000 users through the waiting room",
+      "scenario": "H",
+      "users": 50000,
+      "git_sha": "9bca062",
+      "started_at": "2026-11-27T08:45:49.860579335Z",
+      "provider": "aws",
+      "generator_bound": true,
+      "generator_lag_p99_ms": 1433.6,
+      "peak_in_system": 49508,
+      "requests": 974116,
+      "seats_sold": 500,
+      "tickets": 408,
+      "unresolved": 0,
+      "audit": {
+        "mode": "normal",
+        "passed": true,
+        "exit_code": 0,
+        "oversold": 0,
+        "duplicate_charges": 0,
+        "orphan_charges": 0,
+        "ticket_order_consistency": 0,
+        "unresolved_users": 0
+      },
+      "latency": null,
+      "error_rate": 0.3507539143182126,
+      "drain_s": 268.3
+    },
+    {
+      "run_id": "ci-46098321286-h-30000",
+      "gh_run": 46098321286,
+      "url": "https://github.com/sheshakanthra/sluice/actions/runs/46098321286",
+      "role": "size",
+      "note": "",
+      "scenario": "H",
+      "users": 30000,
+      "git_sha": "9bca062",
+      "started_at": "2026-11-28T02:31:20.510223178Z",
+      "provider": "aws",
+      "generator_bound": false,
+      "generator_lag_p99_ms": 1.6,
+      "peak_in_system": 29338,
+      "requests": 695769,
+      "seats_sold": 500,
+      "tickets": 396,
+      "unresolved": 0,
+      "audit": {
+        "mode": "normal",
+        "passed": true,
+        "exit_code": 0,
+        "oversold": 0,
+        "duplicate_charges": 0,
+        "orphan_charges": 0,
+        "ticket_order_consistency": 0,
+        "unresolved_users": 0
+      },
+      "latency": {
+        "checkout_p95_ms": 334.8,
+        "checkout_p99_ms": 616.4,
+        "status_p95_ms": 4.4,
+        "join_p95_ms": 559.6,
+        "session_p95_ms": 959
+      },
+      "error_rate": 0,
+      "drain_s": 228.6
+    },
+    {
+      "run_id": "ci-46845954428-h-30000",
+      "gh_run": 46845954428,
+      "url": "https://github.com/sheshakanthra/sluice/actions/runs/46845954428",
+      "role": "size",
+      "note": "",
+      "scenario": "H",
+      "users": 30000,
+      "git_sha": "9bca062",
+      "started_at": "2026-12-02T08:57:51.738341458Z",
+      "provider": "aws",
+      "generator_bound": false,
+      "generator_lag_p99_ms": 2.3,
+      "peak_in_system": 29349,
+      "requests": 475544,
+      "seats_sold": 500,
+      "tickets": 394,
+      "unresolved": 0,
+      "audit": {
+        "mode": "normal",
+        "passed": true,
+        "exit_code": 0,
+        "oversold": 0,
+        "duplicate_charges": 0,
+        "orphan_charges": 0,
+        "ticket_order_consistency": 0,
+        "unresolved_users": 0
+      },
+      "latency": {
+        "checkout_p95_ms": 628.7,
+        "checkout_p99_ms": 2154.5,
+        "status_p95_ms": 39,
+        "join_p95_ms": 976.9,
+        "session_p95_ms": 865.8
+      },
+      "error_rate": 0,
+      "drain_s": 162.2
+    },
+    {
+      "run_id": "ci-46845983220-h-30000",
+      "gh_run": 46845983220,
+      "url": "https://github.com/sheshakanthra/sluice/actions/runs/46845983220",
+      "role": "size",
+      "note": "",
+      "scenario": "H",
+      "users": 30000,
+      "git_sha": "9bca062",
+      "started_at": "2026-12-02T08:58:18.600900933Z",
+      "provider": "azure",
+      "generator_bound": false,
+      "generator_lag_p99_ms": 3,
+      "peak_in_system": 29663,
+      "requests": 478689,
+      "seats_sold": 500,
+      "tickets": 383,
+      "unresolved": 0,
+      "audit": {
+        "mode": "normal",
+        "passed": true,
+        "exit_code": 0,
+        "oversold": 0,
+        "duplicate_charges": 0,
+        "orphan_charges": 0,
+        "ticket_order_consistency": 0,
+        "unresolved_users": 0
+      },
+      "latency": {
+        "checkout_p95_ms": 4661.2,
+        "checkout_p99_ms": 9371.6,
+        "status_p95_ms": 2001.9,
+        "join_p95_ms": 4431.9,
+        "session_p95_ms": 6537.2
+      },
+      "error_rate": 0.05698271738017795,
+      "drain_s": 167.7
+    },
+    {
+      "run_id": "ci-46098346188-h-20000",
+      "gh_run": 46098346188,
+      "url": "https://github.com/sheshakanthra/sluice/actions/runs/46098346188",
+      "role": "size",
+      "note": "",
+      "scenario": "H",
+      "users": 20000,
+      "git_sha": "9bca062",
+      "started_at": "2026-11-28T02:31:54.489867493Z",
+      "provider": "azure",
+      "generator_bound": false,
+      "generator_lag_p99_ms": 2.9,
+      "peak_in_system": 19954,
+      "requests": 326143,
+      "seats_sold": 500,
+      "tickets": 366,
+      "unresolved": 0,
+      "audit": {
+        "mode": "normal",
+        "passed": true,
+        "exit_code": 0,
+        "oversold": 0,
+        "duplicate_charges": 0,
+        "orphan_charges": 0,
+        "ticket_order_consistency": 0,
+        "unresolved_users": 0
+      },
+      "latency": {
+        "checkout_p95_ms": 2465.8,
+        "checkout_p99_ms": 4460.5,
+        "status_p95_ms": 1537,
+        "join_p95_ms": 4423.7,
+        "session_p95_ms": 4669.4
+      },
+      "error_rate": 0.0337459335322236,
+      "drain_s": 160.9
+    },
+    {
+      "run_id": "ci-46846004786-h-20000",
+      "gh_run": 46846004786,
+      "url": "https://github.com/sheshakanthra/sluice/actions/runs/46846004786",
+      "role": "size",
+      "note": "",
+      "scenario": "H",
+      "users": 20000,
+      "git_sha": "9bca062",
+      "started_at": "2026-12-02T08:58:51.181064131Z",
+      "provider": "azure",
+      "generator_bound": false,
+      "generator_lag_p99_ms": 2,
+      "peak_in_system": 19415,
+      "requests": 393347,
+      "seats_sold": 500,
+      "tickets": 369,
+      "unresolved": 0,
+      "audit": {
+        "mode": "normal",
+        "passed": true,
+        "exit_code": 0,
+        "oversold": 0,
+        "duplicate_charges": 0,
+        "orphan_charges": 0,
+        "ticket_order_consistency": 0,
+        "unresolved_users": 0
+      },
+      "latency": {
+        "checkout_p95_ms": 939,
+        "checkout_p99_ms": 2086.9,
+        "status_p95_ms": 8.3,
+        "join_p95_ms": 321,
+        "session_p95_ms": 484.1
+      },
+      "error_rate": 0,
+      "drain_s": 191.4
+    },
+    {
+      "run_id": "ci-46846025489-h-20000",
+      "gh_run": 46846025489,
+      "url": "https://github.com/sheshakanthra/sluice/actions/runs/46846025489",
+      "role": "size",
+      "note": "",
+      "scenario": "H",
+      "users": 20000,
+      "git_sha": "9bca062",
+      "started_at": "2026-12-02T08:58:38.617893076Z",
+      "provider": "azure",
+      "generator_bound": false,
+      "generator_lag_p99_ms": 3.2,
+      "peak_in_system": 19810,
+      "requests": 349030,
+      "seats_sold": 500,
+      "tickets": 373,
+      "unresolved": 0,
+      "audit": {
+        "mode": "normal",
+        "passed": true,
+        "exit_code": 0,
+        "oversold": 0,
+        "duplicate_charges": 0,
+        "orphan_charges": 0,
+        "ticket_order_consistency": 0,
+        "unresolved_users": 0
+      },
+      "latency": {
+        "checkout_p95_ms": 3948.5,
+        "checkout_p99_ms": 4620.3,
+        "status_p95_ms": 2008.1,
+        "join_p95_ms": 4169.7,
+        "session_p95_ms": 6025.2
+      },
+      "error_rate": 0.09021001060080795,
+      "drain_s": 177.4
+    },
+    {
+      "run_id": "ci-45969219186-smoke-5000",
+      "gh_run": 45969219186,
+      "url": "https://github.com/sheshakanthra/sluice/actions/runs/45969219186",
+      "role": "smoke",
+      "note": "",
+      "scenario": "SMOKE",
+      "users": 5000,
+      "git_sha": "9bca062",
+      "started_at": "2026-11-27T08:55:32.155936068Z",
+      "provider": "aws",
+      "generator_bound": false,
+      "generator_lag_p99_ms": 1.1,
+      "peak_in_system": 4338,
+      "requests": 87412,
+      "seats_sold": 500,
+      "tickets": 399,
+      "unresolved": 0,
+      "audit": {
+        "mode": "normal",
+        "passed": true,
+        "exit_code": 0,
+        "oversold": 0,
+        "duplicate_charges": 0,
+        "orphan_charges": 0,
+        "ticket_order_consistency": 0,
+        "unresolved_users": 0
+      },
+      "latency": {
+        "checkout_p95_ms": 116.1,
+        "checkout_p99_ms": 2079.7,
+        "status_p95_ms": 1.5,
+        "join_p95_ms": 1.8,
+        "session_p95_ms": 2.2
+      },
+      "error_rate": 0,
+      "drain_s": 150.6
+    },
+    {
+      "run_id": "ci-46099890044-b0-10000",
+      "gh_run": 46099890044,
+      "url": "https://github.com/sheshakanthra/sluice/actions/runs/46099890044",
+      "role": "baseline",
+      "note": "B0: no locks, no keys. The auditor must catch oversells and double charges",
+      "scenario": "B0",
+      "users": 10000,
+      "git_sha": "9bca062",
+      "started_at": "2026-11-28T02:51:12.90199605Z",
+      "provider": "azure",
+      "generator_bound": false,
+      "generator_lag_p99_ms": 10.9,
+      "peak_in_system": 8235,
+      "requests": 49773,
+      "seats_sold": 0,
+      "tickets": 456,
+      "unresolved": 0,
+      "audit": {
+        "mode": "naive",
+        "passed": false,
+        "exit_code": 1,
+        "oversold": 32,
+        "duplicate_charges": 18,
+        "orphan_charges": 3,
+        "ticket_order_consistency": 5,
+        "unresolved_users": 0
+      },
+      "latency": {
+        "checkout_p95_ms": 1895.4,
+        "checkout_p99_ms": 2293.8,
+        "status_p95_ms": 0,
+        "join_p95_ms": 0,
+        "session_p95_ms": 1518.6
+      },
+      "error_rate": 0.14355172483073153,
+      "drain_s": 22.7
+    },
+    {
+      "run_id": "ci-46099904499-b1-10000",
+      "gh_run": 46099904499,
+      "url": "https://github.com/sheshakanthra/sluice/actions/runs/46099904499",
+      "role": "baseline",
+      "note": "B1: locks, no idempotency. The auditor must catch double charges",
+      "scenario": "B1",
+      "users": 10000,
+      "git_sha": "9bca062",
+      "started_at": "2026-11-28T02:51:20.132331281Z",
+      "provider": "azure",
+      "generator_bound": false,
+      "generator_lag_p99_ms": 17.7,
+      "peak_in_system": 7375,
+      "requests": 26349,
+      "seats_sold": 455,
+      "tickets": 345,
+      "unresolved": 0,
+      "audit": {
+        "mode": "normal",
+        "passed": false,
+        "exit_code": 1,
+        "oversold": 0,
+        "duplicate_charges": 26,
+        "orphan_charges": 0,
+        "ticket_order_consistency": 0,
+        "unresolved_users": 0
+      },
+      "latency": {
+        "checkout_p95_ms": 2566.1,
+        "checkout_p99_ms": 2689,
+        "status_p95_ms": 0,
+        "join_p95_ms": 0,
+        "session_p95_ms": 1620
+      },
+      "error_rate": 0.08349462977722115,
+      "drain_s": 14.7
+    },
+    {
+      "run_id": "ci-46099915926-b2-10000",
+      "gh_run": 46099915926,
+      "url": "https://github.com/sheshakanthra/sluice/actions/runs/46099915926",
+      "role": "baseline",
+      "note": "B2: locks and idempotency, no waiting room",
+      "scenario": "B2",
+      "users": 10000,
+      "git_sha": "9bca062",
+      "started_at": "2026-11-28T02:51:21.346683433Z",
+      "provider": "azure",
+      "generator_bound": false,
+      "generator_lag_p99_ms": 12.4,
+      "peak_in_system": 7349,
+      "requests": 26706,
+      "seats_sold": 449,
+      "tickets": 343,
+      "unresolved": 0,
+      "audit": {
+        "mode": "normal",
+        "passed": true,
+        "exit_code": 0,
+        "oversold": 0,
+        "duplicate_charges": 0,
+        "orphan_charges": 0,
+        "ticket_order_consistency": 0,
+        "unresolved_users": 0
+      },
+      "latency": {
+        "checkout_p95_ms": 4081.7,
+        "checkout_p99_ms": 4247.6,
+        "status_p95_ms": 0,
+        "join_p95_ms": 0,
+        "session_p95_ms": 3747.8
+      },
+      "error_rate": 0.09788062607653711,
+      "drain_s": 17.9
+    },
+    {
+      "run_id": "ci-45781258193-h-50000",
+      "gh_run": 45781258193,
+      "url": "https://github.com/sheshakanthra/sluice/actions/runs/45781258193",
+      "role": "history",
+      "note": "Before ADR 0017: timed-out polls retried faster than healthy ones (retry storm) and Caddy ejected every replica at T0",
+      "scenario": "H",
+      "users": 50000,
+      "git_sha": "5fed0c9",
+      "started_at": "2026-11-26T08:14:42.407231869Z",
+      "provider": "aws",
+      "generator_bound": true,
+      "generator_lag_p99_ms": 3196.9,
+      "peak_in_system": 46246,
+      "requests": 2631617,
+      "seats_sold": 500,
+      "tickets": 395,
+      "unresolved": 12967,
+      "audit": {
+        "mode": "normal",
+        "passed": false,
+        "exit_code": 1,
+        "oversold": 0,
+        "duplicate_charges": 0,
+        "orphan_charges": 0,
+        "ticket_order_consistency": 0,
+        "unresolved_users": 12967
+      },
+      "latency": null,
+      "error_rate": 0.8368725388230887,
+      "drain_s": 516.3
+    }
+  ],
+  "sizes": [
+    {
+      "key": "H-50000",
+      "scenario": "H",
+      "users": 50000,
+      "runs_total": 1,
+      "runs_unbound": 0,
+      "runs": [
+        {
+          "run_id": "ci-45967942970-h-50000",
+          "provider": "aws",
+          "generator_bound": true
+        }
+      ],
+      "latency": null,
+      "error_rate": null
+    },
+    {
+      "key": "H-30000",
+      "scenario": "H",
+      "users": 30000,
+      "runs_total": 3,
+      "runs_unbound": 3,
+      "runs": [
+        {
+          "run_id": "ci-46098321286-h-30000",
+          "provider": "aws",
+          "generator_bound": false
+        },
+        {
+          "run_id": "ci-46845954428-h-30000",
+          "provider": "aws",
+          "generator_bound": false
+        },
+        {
+          "run_id": "ci-46845983220-h-30000",
+          "provider": "azure",
+          "generator_bound": false
+        }
+      ],
+      "latency": {
+        "checkout_p95_ms": {
+          "median": 628.7,
+          "min": 334.8,
+          "max": 4661.2
+        },
+        "checkout_p99_ms": {
+          "median": 2154.5,
+          "min": 616.4,
+          "max": 9371.6
+        },
+        "status_p95_ms": {
+          "median": 39,
+          "min": 4.4,
+          "max": 2001.9
+        },
+        "join_p95_ms": {
+          "median": 976.9,
+          "min": 559.6,
+          "max": 4431.9
+        },
+        "session_p95_ms": {
+          "median": 959,
+          "min": 865.8,
+          "max": 6537.2
+        }
+      },
+      "error_rate": {
+        "median": 0,
+        "min": 0,
+        "max": 0.05698271738017795
+      }
+    },
+    {
+      "key": "H-20000",
+      "scenario": "H",
+      "users": 20000,
+      "runs_total": 3,
+      "runs_unbound": 3,
+      "runs": [
+        {
+          "run_id": "ci-46098346188-h-20000",
+          "provider": "azure",
+          "generator_bound": false
+        },
+        {
+          "run_id": "ci-46846004786-h-20000",
+          "provider": "azure",
+          "generator_bound": false
+        },
+        {
+          "run_id": "ci-46846025489-h-20000",
+          "provider": "azure",
+          "generator_bound": false
+        }
+      ],
+      "latency": {
+        "checkout_p95_ms": {
+          "median": 2465.8,
+          "min": 939,
+          "max": 3948.5
+        },
+        "checkout_p99_ms": {
+          "median": 4460.5,
+          "min": 2086.9,
+          "max": 4620.3
+        },
+        "status_p95_ms": {
+          "median": 1537,
+          "min": 8.3,
+          "max": 2008.1
+        },
+        "join_p95_ms": {
+          "median": 4169.7,
+          "min": 321,
+          "max": 4423.7
+        },
+        "session_p95_ms": {
+          "median": 4669.4,
+          "min": 484.1,
+          "max": 6025.2
+        }
+      },
+      "error_rate": {
+        "median": 0.0337459335322236,
+        "min": 0,
+        "max": 0.09021001060080795
+      }
+    },
+    {
+      "key": "SMOKE-5000",
+      "scenario": "SMOKE",
+      "users": 5000,
+      "runs_total": 1,
+      "runs_unbound": 1,
+      "runs": [
+        {
+          "run_id": "ci-45969219186-smoke-5000",
+          "provider": "aws",
+          "generator_bound": false
+        }
+      ],
+      "latency": {
+        "checkout_p95_ms": {
+          "median": 116.1,
+          "min": 116.1,
+          "max": 116.1
+        },
+        "checkout_p99_ms": {
+          "median": 2079.7,
+          "min": 2079.7,
+          "max": 2079.7
+        },
+        "status_p95_ms": {
+          "median": 1.5,
+          "min": 1.5,
+          "max": 1.5
+        },
+        "join_p95_ms": {
+          "median": 1.8,
+          "min": 1.8,
+          "max": 1.8
+        },
+        "session_p95_ms": {
+          "median": 2.2,
+          "min": 2.2,
+          "max": 2.2
+        }
+      },
+      "error_rate": {
+        "median": 0,
+        "min": 0,
+        "max": 0
+      }
+    }
+  ],
+  "claim": {
+    "status": "claimed",
+    "key": "H-30000",
+    "users": 30000,
+    "runs": 3,
+    "providers": [
+      "aws",
+      "aws",
+      "azure"
+    ],
+    "checkout_p95_ms": {
+      "median": 628.7,
+      "min": 334.8,
+      "max": 4661.2
+    },
+    "status_p95_ms": {
+      "median": 39,
+      "min": 4.4,
+      "max": 2001.9
+    }
+  },
+  "missing": [
+    {
+      "gh_run": 45930086030,
+      "url": "https://github.com/sheshakanthra/sluice/actions/runs/45930086030",
+      "note": "H 50000 at 175c887, after ADR 0017: the swarm itself was starved for CPU and the audit failed on unresolved users. Artifact not in the repo, so no numbers are published from it"
+    }
+  ]
+}

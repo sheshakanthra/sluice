@@ -243,6 +243,27 @@ func (q *Queries) ListOpenEvents(ctx context.Context) ([]ListOpenEventsRow, erro
 	return items, nil
 }
 
+const rollDepartureForward = `-- name: RollDepartureForward :execrows
+UPDATE events SET starts_at = $1
+WHERE slug = $2 AND starts_at < $1 AND sale_opens_at < $1
+`
+
+type RollDepartureForwardParams struct {
+	StartsAt time.Time
+	Slug     string
+}
+
+// Seed keeps the demo departure ahead of the clock: a kept volume would
+// otherwise show a train that already left. Only ever moves starts_at later,
+// and only to a time after the sale opens (the table CHECK).
+func (q *Queries) RollDepartureForward(ctx context.Context, arg RollDepartureForwardParams) (int64, error) {
+	result, err := q.db.Exec(ctx, rollDepartureForward, arg.StartsAt, arg.Slug)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
+}
+
 const setEventSchedule = `-- name: SetEventSchedule :execrows
 UPDATE events
 SET prequeue_opens_at = $1, sale_opens_at = $2,

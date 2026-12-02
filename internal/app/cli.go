@@ -70,7 +70,8 @@ func SeedFunc(opts events.SeedOptions) func(ctx context.Context, cfg *config.Con
 			log.InfoContext(ctx, "event seeded",
 				slog.String("slug", r.Slug), slog.Bool("created", r.Created),
 				slog.Int64("seats_inserted", r.SeatsInserted), slog.Int("seats", r.Seats),
-				slog.String("status", string(r.Status)), slog.Time("sale_opens_at", r.SaleOpensAt))
+				slog.String("status", string(r.Status)), slog.Time("sale_opens_at", r.SaleOpensAt),
+				slog.Time("departs_at", r.StartsAt))
 		}
 		return nil
 	}
